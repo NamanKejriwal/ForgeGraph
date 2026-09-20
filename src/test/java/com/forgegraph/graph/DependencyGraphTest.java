@@ -120,6 +120,70 @@ class DependencyGraphTest {
         assertEquals(List.of("k", "m", "z"), new DependencyGraph(forward).transitiveDependentsOf("a"));
     }
 
+    // ---- transitive dependencies ----
+
+    @Test
+    void transitiveDependenciesOfLinearChain() {
+        DependencyGraph graph = linear();
+
+        assertEquals(List.of("core", "model", "service"), graph.transitiveDependenciesOf("cli"));
+        assertEquals(List.of("core", "model"), graph.transitiveDependenciesOf("service"));
+        assertEquals(List.of("core"), graph.transitiveDependenciesOf("model"));
+        assertEquals(List.of(), graph.transitiveDependenciesOf("core"));
+    }
+
+    @Test
+    void transitiveDependenciesHaveNoDuplicatesWhenPathsConverge() {
+        // top reaches base through both left and right.
+        assertEquals(List.of("base", "left", "right"), diamond().transitiveDependenciesOf("top"));
+        assertEquals(List.of("base"), diamond().transitiveDependenciesOf("left"));
+        assertEquals(List.of(), diamond().transitiveDependenciesOf("base"));
+    }
+
+    @Test
+    void disconnectedTargetsHaveNoTransitiveDependencies() {
+        for (String target : disconnected().targets()) {
+            assertEquals(List.of(), disconnected().transitiveDependenciesOf(target));
+        }
+    }
+
+    @Test
+    void transitiveDependenciesExcludeTheTargetItselfAndTerminateOnCycles() {
+        assertEquals(List.of("b", "c"), cycle().transitiveDependenciesOf("a"));
+        assertEquals(List.of(), selfLoop().transitiveDependenciesOf("a"));
+    }
+
+    @Test
+    void transitiveDependenciesAreDeterministicRegardlessOfInsertionOrder() {
+        Map<String, List<String>> forward = new LinkedHashMap<>();
+        forward.put("z", List.of("m", "k"));
+        forward.put("m", List.of("a"));
+        forward.put("k", List.of("a"));
+        forward.put("a", List.of());
+
+        Map<String, List<String>> reversed = new LinkedHashMap<>();
+        List<String> keys = new ArrayList<>(forward.keySet());
+        Collections.reverse(keys);
+        keys.forEach(key -> reversed.put(key, forward.get(key)));
+
+        assertEquals(List.of("a", "k", "m"), new DependencyGraph(forward).transitiveDependenciesOf("z"));
+        assertEquals(new DependencyGraph(forward).transitiveDependenciesOf("z"),
+                new DependencyGraph(reversed).transitiveDependenciesOf("z"));
+    }
+
+    @Test
+    void transitiveDependenciesAreTheMirrorImageOfTransitiveDependents() {
+        DependencyGraph graph = diamond();
+        for (String a : graph.targets()) {
+            for (String b : graph.targets()) {
+                assertEquals(
+                        graph.transitiveDependenciesOf(a).contains(b),
+                        graph.transitiveDependentsOf(b).contains(a),
+                        a + " depends on " + b);
+            }
+        }
+    }
+
     // ---- construction rules ----
 
     @Test
@@ -152,6 +216,7 @@ class DependencyGraphTest {
         assertThrows(GraphException.class, () -> graph.dependenciesOf("ghost"));
         assertThrows(GraphException.class, () -> graph.dependentsOf("ghost"));
         assertThrows(GraphException.class, () -> graph.transitiveDependentsOf("ghost"));
+        assertThrows(GraphException.class, () -> graph.transitiveDependenciesOf("ghost"));
     }
 
     @Test
@@ -176,5 +241,6 @@ class DependencyGraphTest {
         assertThrows(UnsupportedOperationException.class, () -> graph.dependenciesOf("top").add("x"));
         assertThrows(UnsupportedOperationException.class, () -> graph.dependentsOf("base").add("x"));
         assertThrows(UnsupportedOperationException.class, () -> graph.transitiveDependentsOf("base").add("x"));
+        assertThrows(UnsupportedOperationException.class, () -> graph.transitiveDependenciesOf("top").add("x"));
     }
 }

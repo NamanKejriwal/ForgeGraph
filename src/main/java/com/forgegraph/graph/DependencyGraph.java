@@ -111,6 +111,26 @@ public final class DependencyGraph {
         return List.copyOf(found);
     }
 
+    /**
+     * Every target that {@code target} depends on, directly or indirectly, sorted by name. The queried
+     * target itself is excluded. This is the mirror image of {@link #transitiveDependentsOf}: a plain
+     * reachability query over the forward index (breadth-first, O(V + E)) that does not detect cycles.
+     */
+    public List<String> transitiveDependenciesOf(String target) {
+        requireKnown(target);
+        Set<String> found = new TreeSet<>();
+        Deque<String> queue = new ArrayDeque<>();
+        queue.add(target);
+        while (!queue.isEmpty()) {
+            for (String dependency : dependencies.get(queue.poll())) {
+                if (!dependency.equals(target) && found.add(dependency)) {
+                    queue.add(dependency);
+                }
+            }
+        }
+        return List.copyOf(found);
+    }
+
     private void requireKnown(String target) {
         if (!dependencies.containsKey(target)) {
             throw new GraphException("Unknown target '" + target + "'");
