@@ -1,0 +1,11 @@
+# Maven
+target/
+
+# ForgeGraph runtime state (cache, state.json, artifacts, logs)
+.forgegraph/
+
+# IDEs / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
