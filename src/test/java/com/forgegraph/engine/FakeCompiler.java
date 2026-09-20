@@ -10,6 +10,8 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
@@ -45,6 +47,37 @@ final class FakeCompiler implements TargetCompiler {
 
     static FakeCompiler failing(int exitCode, String diagnostics) {
         return new FakeCompiler(request -> new CompileResult(exitCode, diagnostics, List.of("fake-javac")));
+    }
+
+    /**
+     * Compiles like {@link #succeeding()}, except for the named targets, whose compilation fails after writing
+     * partial output. The target is read back from the staging directory it was asked to write into.
+     */
+    static FakeCompiler failingFor(String... targets) {
+        Set<String> failing = Set.of(targets);
+        return new FakeCompiler(request -> {
+            if (failing.contains(targetOf(request))) {
+                write(request.outputDir().resolve("Partial.class"), "half written");
+                return new CompileResult(
+                        1, targetOf(request) + "/src/S0.java:1: error: simulated failure\n1 error\n", List.of("fake-javac"));
+            }
+            writeClassFiles(request);
+            return new CompileResult(0, "", List.of("fake-javac"));
+        });
+    }
+
+    /** Compiles like {@link #succeeding()} after running {@code before}, which may block or record. */
+    static FakeCompiler succeedingAfter(Consumer<String> before) {
+        return new FakeCompiler(request -> {
+            before.accept(targetOf(request));
+            writeClassFiles(request);
+            return new CompileResult(0, "", List.of("fake-javac"));
+        });
+    }
+
+    /** The target a request belongs to: its output is the target's own staging directory. */
+    static String targetOf(CompileRequest request) {
+        return request.outputDir().getFileName().toString();
     }
 
     static FakeCompiler of(Function<CompileRequest, CompileResult> behavior) {
