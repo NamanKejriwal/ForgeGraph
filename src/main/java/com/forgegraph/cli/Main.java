@@ -1,12 +1,20 @@
 package com.forgegraph.cli;
 
-/** Program entry point. Command dispatch is added in a later phase. */
+import com.forgegraph.engine.BuildEngine;
+import java.nio.file.Path;
+
+/**
+ * Program entry point: runs the command on the project in the current directory and exits with its code.
+ * All behaviour is in {@link Cli}, which can be tested without starting a process.
+ */
 public final class Main {
 
     private Main() {
     }
 
     public static void main(String[] args) {
-        // Intentionally empty: no commands are implemented in Phase 0.
+        Path projectRoot = Path.of("").toAbsolutePath();
+        int exitCode = new Cli(BuildEngine.forProject(projectRoot), System.out, System.err).run(args);
+        System.exit(exitCode);
     }
 }
