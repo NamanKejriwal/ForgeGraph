@@ -13,10 +13,13 @@ import java.io.StringReader;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -98,9 +101,48 @@ public final class ConfigLoader {
             if (reader.peek() != JsonToken.END_DOCUMENT) {
                 throw new ConfigException("Invalid JSON: unexpected content after the top-level value");
             }
+            if (root.isJsonObject() || root.isJsonArray()) { // only these can hold keys; an empty file is reported later
+                rejectDuplicateKeys(json);
+            }
             return root;
         } catch (JsonParseException | IOException e) {
             throw new ConfigException("Invalid JSON: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Rejects an object that has the same key twice. The tree parser silently keeps the last value, so a repeated
+     * {@code "dependencies"} (easy to produce in a merge) would drop a dependency without a word. The text is
+     * already known to be well-formed, so this only tracks the keys seen in each open object.
+     */
+    private static void rejectDuplicateKeys(String json) throws IOException {
+        try (JsonReader reader = new JsonReader(new StringReader(json))) {
+            reader.setStrictness(Strictness.STRICT);
+            Deque<Set<String>> keysOfOpenObjects = new ArrayDeque<>();
+            while (true) {
+                switch (reader.peek()) {
+                    case BEGIN_OBJECT -> {
+                        reader.beginObject();
+                        keysOfOpenObjects.push(new HashSet<>());
+                    }
+                    case END_OBJECT -> {
+                        reader.endObject();
+                        keysOfOpenObjects.pop();
+                    }
+                    case BEGIN_ARRAY -> reader.beginArray();
+                    case END_ARRAY -> reader.endArray();
+                    case NAME -> {
+                        String key = reader.nextName();
+                        if (!keysOfOpenObjects.peek().add(key)) {
+                            throw new ConfigException("Invalid JSON: duplicate key '" + key + "' at " + reader.getPath());
+                        }
+                    }
+                    case END_DOCUMENT -> {
+                        return;
+                    }
+                    default -> reader.skipValue();
+                }
+            }
         }
     }
 
@@ -183,14 +225,26 @@ public final class ConfigLoader {
         }
     }
 
-    /** Cross-target checks: unique names, and every dependency names a declared target. */
+    /**
+     * Cross-target checks: unique names, and every dependency names a declared target. Names must also differ by
+     * more than letter case: each name becomes a directory, and on a case-insensitive filesystem (macOS, Windows)
+     * {@code Core} and {@code core} would be one directory, so two such targets would overwrite each other's artifact.
+     */
     private static void checkReferences(List<TargetConfig> targets) {
         Map<String, Integer> indexByName = new HashMap<>();
+        Map<String, Integer> indexByLowerCaseName = new HashMap<>();
         for (int i = 0; i < targets.size(); i++) {
-            Integer previous = indexByName.putIfAbsent(targets.get(i).name(), i);
+            String name = targets.get(i).name();
+            Integer previous = indexByName.putIfAbsent(name, i);
             if (previous != null) {
-                throw new ConfigException("Duplicate target name '" + targets.get(i).name()
+                throw new ConfigException("Duplicate target name '" + name
                         + "' (targets[" + previous + "] and targets[" + i + "])");
+            }
+            Integer similar = indexByLowerCaseName.putIfAbsent(name.toLowerCase(Locale.ROOT), i);
+            if (similar != null) {
+                throw new ConfigException("Target names '" + targets.get(similar).name() + "' and '" + name
+                        + "' differ only by letter case (targets[" + similar + "] and targets[" + i + "]); they would share"
+                        + " one directory on a case-insensitive filesystem");
             }
         }
         for (TargetConfig target : targets) {

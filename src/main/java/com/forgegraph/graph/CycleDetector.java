@@ -1,6 +1,8 @@
 package com.forgegraph.graph;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,10 +19,25 @@ import java.util.Optional;
  *
  * Reaching a GRAY node means the DFS has walked back into its own path, which is a cycle. Roots and
  * neighbours are visited in sorted order, so the same graph always reports the same cycle.
+ *
+ * <p>The search keeps its own stack instead of recursing, so the depth of a dependency chain is limited by memory
+ * and not by the thread's call stack: a cycle at the end of a very long chain is reported like any other.
  */
 public final class CycleDetector {
 
     private enum Color { WHITE, GRAY, BLACK }
+
+    /** One node being explored: its dependencies, and how many of them have been looked at so far. */
+    private static final class Frame {
+        private final String node;
+        private final List<String> dependencies;
+        private int next;
+
+        Frame(String node, List<String> dependencies) {
+            this.node = node;
+            this.dependencies = dependencies;
+        }
+    }
 
     private CycleDetector() {
     }
@@ -39,7 +56,7 @@ public final class CycleDetector {
         }
         for (String root : graph.targets()) {
             if (color.get(root) == Color.WHITE) {
-                Optional<List<String>> cycle = visit(root, graph, color, new ArrayList<>());
+                Optional<List<String>> cycle = search(root, graph, color);
                 if (cycle.isPresent()) {
                     return cycle;
                 }
@@ -48,13 +65,20 @@ public final class CycleDetector {
         return Optional.empty();
     }
 
-    /** @param path the current DFS path, i.e. exactly the GRAY nodes in visiting order */
-    private static Optional<List<String>> visit(
-            String node, DependencyGraph graph, Map<String, Color> color, List<String> path) {
-        color.put(node, Color.GRAY);
-        path.add(node);
+    private static Optional<List<String>> search(String root, DependencyGraph graph, Map<String, Color> color) {
+        Deque<Frame> stack = new ArrayDeque<>();
+        List<String> path = new ArrayList<>(); // exactly the GRAY nodes, in visiting order
+        enter(root, graph, color, stack, path);
 
-        for (String dependency : graph.dependenciesOf(node)) {
+        while (!stack.isEmpty()) {
+            Frame frame = stack.peek();
+            if (frame.next == frame.dependencies.size()) {
+                color.put(frame.node, Color.BLACK); // every dependency explored, no cycle through this node
+                path.remove(path.size() - 1);
+                stack.pop();
+                continue;
+            }
+            String dependency = frame.dependencies.get(frame.next++);
             Color state = color.get(dependency);
             if (state == Color.GRAY) {
                 // Back edge: the cycle is the part of the path from 'dependency' onwards, closed again.
@@ -63,15 +87,16 @@ public final class CycleDetector {
                 return Optional.of(List.copyOf(cycle));
             }
             if (state == Color.WHITE) {
-                Optional<List<String>> cycle = visit(dependency, graph, color, path);
-                if (cycle.isPresent()) {
-                    return cycle;
-                }
+                enter(dependency, graph, color, stack, path);
             }
         }
-
-        path.remove(path.size() - 1);
-        color.put(node, Color.BLACK);
         return Optional.empty();
+    }
+
+    private static void enter(
+            String node, DependencyGraph graph, Map<String, Color> color, Deque<Frame> stack, List<String> path) {
+        color.put(node, Color.GRAY);
+        path.add(node);
+        stack.push(new Frame(node, graph.dependenciesOf(node)));
     }
 }

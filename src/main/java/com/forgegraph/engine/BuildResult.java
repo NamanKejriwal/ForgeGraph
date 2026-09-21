@@ -29,7 +29,14 @@ public record BuildResult(String target, Outcome outcome, TargetRecord record, S
         MISSING_DEPENDENCY_ARTIFACT,
 
         /** Compilation succeeded, but the artifact or the build state could not be stored. */
-        ARTIFACT_STORE_FAILED
+        ARTIFACT_STORE_FAILED,
+
+        /**
+         * Compilation succeeded, but the source files no longer match what the target was fingerprinted from, so the
+         * result was thrown away. Storing it would record the artifact under a fingerprint of sources it was not
+         * built from.
+         */
+        INPUTS_CHANGED
     }
 
     public BuildResult {

@@ -256,8 +256,9 @@ class StateStoreTest {
     void failedSaveLeavesThePreviousStateIntact() throws IOException {
         store.save(sampleState());
         byte[] before = Files.readAllBytes(stateFile);
-        // A directory in the temp file's place makes the write fail.
+        // A non-empty directory in the temp file's place cannot be cleared away, so the write fails.
         Files.createDirectories(cacheDir.resolve("state.json.tmp"));
+        Files.writeString(cacheDir.resolve("state.json.tmp/occupied"), "x");
 
         assertThrows(UncheckedIOException.class, () -> store.save(BuildState.empty()));
 

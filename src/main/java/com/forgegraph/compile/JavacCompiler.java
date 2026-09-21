@@ -30,7 +30,7 @@ import java.util.stream.Collectors;
  *       output directory as the classpath, which is empty at the start of a compile.</li>
  *   <li><b>Sources go through an argument file</b> ({@code @file}, which javac supports for this purpose), so the
  *       number of source files cannot exceed the operating system's command-line limit. Paths are quoted and
- *       escaped. The file is deleted afterwards.</li>
+ *       escaped. The file is deleted afterwards, and also if the JVM is interrupted while compiling.</li>
  *   <li><b>Output</b> is standard output and standard error merged, read to the end before waiting for the
  *       process, so a chatty compiler can never block on a full pipe.</li>
  * </ul>
@@ -55,6 +55,9 @@ public final class JavacCompiler implements TargetCompiler {
         List<String> command = new ArrayList<>();
         try {
             argumentFile = Files.createTempFile("forgegraph-sources-", ".args");
+            // The finally below removes it, but a build interrupted mid-compile (Ctrl-C, SIGTERM) never reaches it.
+            // The JVM's shutdown hooks do run then, and this makes them remove the file too.
+            argumentFile.toFile().deleteOnExit();
             Files.write(argumentFile, sourceLines(request.sources()), StandardCharsets.UTF_8);
             command = commandFor(request, argumentFile);
 

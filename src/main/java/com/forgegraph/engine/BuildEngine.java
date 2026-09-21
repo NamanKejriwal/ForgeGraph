@@ -137,10 +137,29 @@ public final class BuildEngine {
             }
         }
 
-        TargetBuilder builder = new TargetBuilder(prepared.project().graph(), cache, stateStore, compiler);
+        TargetBuilder builder = new TargetBuilder(
+                prepared.project().graph(), cache, stateStore, compiler, task -> sourcesStillMatch(prepared, task));
         ExecutionSummary summary =
                 new PlanExecutor(prepared.project().graph(), builder, maxConcurrency).execute(prepared.plan(), tasks);
         return RunResult.of(prepared.plan(), summary, root);
+    }
+
+    /**
+     * Whether the task's sources still give the fingerprint the plan was made with. The dependencies' fingerprints
+     * are the ones from the plan; only this target's own files are read again. A file that can no longer be read
+     * counts as changed.
+     */
+    private static boolean sourcesStillMatch(Prepared prepared, BuildTask task) {
+        Map<String, String> dependencyFingerprints = new HashMap<>();
+        for (String dependency : prepared.project().graph().dependenciesOf(task.target())) {
+            dependencyFingerprints.put(dependency, prepared.plan().decisionFor(dependency).orElseThrow().fingerprint());
+        }
+        try {
+            return Fingerprinter.fingerprint(task.sources(), task.compilerFlags(), dependencyFingerprints)
+                    .equals(task.decision().fingerprint());
+        } catch (UncheckedIOException e) {
+            return false;
+        }
     }
 
     // ---- explain ----

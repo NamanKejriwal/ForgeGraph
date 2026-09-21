@@ -59,7 +59,7 @@ public record RunResult(BuildPlan plan, ExecutionSummary summary, List<TargetRep
             case COMPILATION_FAILED -> result.compilation().compilerRan()
                     ? "compilation failed (javac exit code " + result.compilation().exitCode() + ")"
                     : result.message();
-            case ARTIFACT_STORE_FAILED, MISSING_DEPENDENCY_ARTIFACT -> result.message();
+            case ARTIFACT_STORE_FAILED, MISSING_DEPENDENCY_ARTIFACT, INPUTS_CHANGED -> result.message();
             case BUILT -> throw new IllegalStateException("A built target cannot have failed");
         };
     }

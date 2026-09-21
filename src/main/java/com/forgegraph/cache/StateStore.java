@@ -40,8 +40,9 @@ import java.util.Set;
  * sees as a cache miss for every target (spec section 10). Anything unexpected makes the whole file
  * untrusted: unknown or missing fields, wrong types, duplicate names, or a status other than SUCCESS.
  *
- * <p><b>Saving is atomic.</b> The JSON is written to {@code state.json.tmp}, flushed to disk, and then renamed
- * over {@code state.json}, so a crash leaves either the old file or the new one, never a partial file. Output
+ * <p><b>Saving is atomic.</b> The JSON is written to a freshly created {@code state.json.tmp} (whatever was there
+ * before, including a symbolic link, is removed first and never followed), flushed to disk, and then renamed over
+ * {@code state.json}, so a crash leaves either the old file or the new one, never a partial file. Output
  * is deterministic: records sorted by name, fixed field order, fixed formatting.
  *
  * <p>Not thread-safe: there is one writer, and it must serialize its own read-modify-write cycles.
@@ -86,6 +87,9 @@ public final class StateStore {
         byte[] bytes = (GSON.toJson(toJson(state)) + "\n").getBytes(StandardCharsets.UTF_8);
         try {
             Files.createDirectories(cacheDir);
+            // Clear anything already at the temp path. deleteIfExists removes a symbolic link itself and never
+            // follows it, so a link left or planted there cannot make this write land somewhere else.
+            Files.deleteIfExists(tempFile);
             writeAndFlush(tempFile, bytes);
             Files.move(tempFile, stateFile, StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException e) {
@@ -100,7 +104,7 @@ public final class StateStore {
 
     private static void writeAndFlush(Path file, byte[] bytes) throws IOException {
         try (FileChannel channel = FileChannel.open(
-                file, StandardOpenOption.CREATE, StandardOpenOption.WRITE, StandardOpenOption.TRUNCATE_EXISTING)) {
+                file, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)) { // CREATE_NEW never follows a link
             ByteBuffer buffer = ByteBuffer.wrap(bytes);
             while (buffer.hasRemaining()) {
                 channel.write(buffer);

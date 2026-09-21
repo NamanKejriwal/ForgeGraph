@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * Turns one BUILD decision into a stored artifact, safely.
@@ -21,9 +22,16 @@ import java.util.List;
  * 1. find the classpath: the artifact directory of every direct and indirect dependency
  * 2. stage      empty staging directory for the target
  * 3. compile    into the staging directory
- * 4a. success   promote staging to the artifact, then record it in the build state
- * 4b. failure   discard staging; the previous artifact and record are left exactly as they were
+ * 4. verify     the sources are still the ones the fingerprint was computed from
+ * 5a. success   promote staging to the artifact, then record it in the build state
+ * 5b. failure   discard staging; the previous artifact and record are left exactly as they were
  * </pre>
+ *
+ * <p><b>Why step 4.</b> The fingerprint is computed when the build is planned, but the sources are read again when the
+ * compiler runs, possibly much later. A file saved in between would make the artifact belong to different sources
+ * than the fingerprint it is recorded under, and once that edit was undone the fingerprint would match again and the
+ * wrong artifact would be reused. So a result is stored only if the inputs still match; otherwise it is thrown away
+ * and reported as {@link BuildResult.Outcome#INPUTS_CHANGED}, and the next build starts from the sources as they are.
  *
  * <p>Compiler output only ever goes to the staging directory. It reaches the artifact directory by an atomic
  * rename after a successful compile, so a failed, partial or interrupted compile can never replace or corrupt an
@@ -42,15 +50,31 @@ public final class TargetBuilder {
     private final ArtifactCache cache;
     private final StateStore stateStore;
     private final TargetCompiler compiler;
+    private final Predicate<BuildTask> inputsUnchanged;
 
     /** Serializes read-modify-write cycles on the state file, which {@link StateStore} requires of its user. */
     private final Object stateLock = new Object();
 
+    /** A builder that trusts the sources not to change while a target compiles. */
     public TargetBuilder(DependencyGraph graph, ArtifactCache cache, StateStore stateStore, TargetCompiler compiler) {
+        this(graph, cache, stateStore, compiler, task -> true);
+    }
+
+    /**
+     * @param inputsUnchanged asked after a successful compile whether the task's sources still match the fingerprint
+     *                        in its decision; if not, the result is discarded
+     */
+    public TargetBuilder(
+            DependencyGraph graph,
+            ArtifactCache cache,
+            StateStore stateStore,
+            TargetCompiler compiler,
+            Predicate<BuildTask> inputsUnchanged) {
         this.graph = graph;
         this.cache = cache;
         this.stateStore = stateStore;
         this.compiler = compiler;
+        this.inputsUnchanged = inputsUnchanged;
     }
 
     /**
@@ -84,6 +108,12 @@ public final class TargetBuilder {
                         compilation.compilerRan()
                                 ? "javac exited with code " + compilation.exitCode()
                                 : compilation.output(),
+                        compilation);
+            }
+            if (!inputsUnchanged.test(task)) {
+                return new BuildResult(target, BuildResult.Outcome.INPUTS_CHANGED, null,
+                        "Source files of '" + target + "' changed while it was being compiled, so the result was"
+                                + " discarded; run the build again",
                         compilation);
             }
             return store(task, compilation);

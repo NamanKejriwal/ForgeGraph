@@ -382,7 +382,8 @@ class TargetBuilderTest {
 
     @Test
     void ifTheStateCannotBeSavedTheBuildIsAFailureAndTheTargetIsNotACacheHit() throws IOException {
-        Files.createDirectories(cacheDir.resolve("state.json.tmp")); // makes StateStore.save fail
+        Files.createDirectories(cacheDir.resolve("state.json.tmp")); // a non-empty directory makes StateStore.save fail
+        Files.writeString(cacheDir.resolve("state.json.tmp/occupied"), "x");
 
         BuildResult result = builder(FakeCompiler.succeeding()).build(task("core", "fp1"));
 
