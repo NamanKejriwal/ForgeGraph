@@ -98,7 +98,7 @@ public final class ConfigLoader {
         try (JsonReader reader = new JsonReader(new StringReader(json))) {
             reader.setStrictness(Strictness.STRICT);
             JsonElement root = JsonParser.parseReader(reader);
-            if (reader.peek() != JsonToken.END_DOCUMENT) {
+            if (!atEndOfDocument(reader)) {
                 throw new ConfigException("Invalid JSON: unexpected content after the top-level value");
             }
             if (root.isJsonObject() || root.isJsonArray()) { // only these can hold keys; an empty file is reported later
@@ -106,7 +106,35 @@ public final class ConfigLoader {
             }
             return root;
         } catch (JsonParseException | IOException e) {
-            throw new ConfigException("Invalid JSON: " + e.getMessage(), e);
+            throw new ConfigException("Invalid JSON: " + describe(e), e);
+        }
+    }
+
+    /**
+     * What the parser found wrong, in words that help whoever wrote {@code build.json}. Two things are taken out of
+     * the parser's own message: the exception class it wraps its cause in, and its advice to switch the parser to
+     * lenient mode, which is an internal setting and not a fix for the file. The position it reports is kept, since
+     * that is the useful part. If the parser ever words it differently, its message is passed through unchanged.
+     */
+    private static String describe(Exception failure) {
+        Throwable cause = failure.getCause() == null ? failure : failure.getCause();
+        String detail = cause.getMessage() == null ? String.valueOf(failure.getMessage()) : cause.getMessage();
+        return detail.replace(
+                "Use JsonReader.setStrictness(Strictness.LENIENT) to accept malformed JSON", "malformed JSON");
+    }
+
+    /**
+     * Whether the whole document has been consumed. Trailing text that is not even valid JSON makes {@code peek}
+     * throw instead of returning a token, which answers the same question: there is something after the top-level
+     * value. Reporting that in ForgeGraph's own words keeps the parser's internal advice, which tells the reader to
+     * switch the parser to lenient mode, out of an error message aimed at whoever wrote {@code build.json}. The
+     * text is already in memory, so no real I/O can fail here.
+     */
+    private static boolean atEndOfDocument(JsonReader reader) {
+        try {
+            return reader.peek() == JsonToken.END_DOCUMENT;
+        } catch (IOException | JsonParseException e) {
+            return false;
         }
     }
 

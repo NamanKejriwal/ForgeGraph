@@ -471,7 +471,7 @@ A crash in the short window between removing the old artifact and renaming the n
 - **Unit tests** for each package: graph algorithms, config validation, fingerprints, scanner, cache, state store, planner, scheduler, explainer, CLI.
 - **Integration and end-to-end tests** that drive `BuildEngine` and the CLI, including a test that launches the program in a separate JVM.
 - **Real `javac` tests**, including builds in directories with spaces and non-ASCII names, and reports compared byte-for-byte across separate JVMs and project locations.
-- **Concurrency tests** using latches and barriers instead of sleeps, covering bounded parallelism, failure blocking, and that the thread count never changes what is built.
+- **Concurrency tests** covering bounded parallelism, failure blocking, and that the thread count never changes what is built or what ends up on disk. Ordering and interruption are driven by latches and barriers rather than by timing; the two tests that prove independent targets really do overlap use a delay in a fake compiler, as `PROJECT_SPEC.md` section 11 asks for.
 - **Model-based testing:** randomized project scenarios (edits, deletions, failures, varying concurrency) checked against an independent model of what should happen.
 - **Property tests** for planner invariants.
 - **Architecture and purity tests** that read compiled bytecode: the package dependency table, which packages may start processes or use concurrency primitives, and that the planner does no I/O.
@@ -503,7 +503,31 @@ ForgeGraph intentionally does **not** provide:
 - speculative execution
 - to be a replacement for Gradle, Bazel or Maven
 
-ForgeGraph currently supports explicit target-level dependency configuration rather than attempting sophisticated Java import or type analysis. If a target uses another target's classes, you declare that dependency in `build.json`.
+### Dependencies are declared, not inferred
+
+**V1 uses explicit target-level dependencies.** If a target uses another target's classes, you declare that in `build.json`. ForgeGraph does not read your source to work out who depends on whom. This is a deliberate scope decision, not an unfinished feature.
+
+A target in ForgeGraph is a module, not a file, and every build system that works at module scale asks for the same declaration: Gradle has `implementation project(':core')`, Bazel has `deps = [...]`, Maven has `<dependency>`. Inferring edges is a different and much harder problem than it first looks:
+
+- **Not every real dependency has an import.** Two targets can share a package, and then one uses the other's classes with no `import` line at all. Fully-qualified names (`com.app.core.Core x = ...`) need no import either.
+- **Not every import is a dependency.** Wildcard imports name a package, not a target, and a package can be split across targets or come from the JDK.
+- **Imports do not describe everything the compiler needs**: inherited members, annotations, generic bounds, and `static final` constants that javac inlines into the dependent's bytecode.
+- Doing it soundly means real type analysis, which `PROJECT_SPEC.md` section 14.4 puts out of scope. Doing it with a regex over `import` lines looks convincing in a demo and is wrong in exactly the cases above.
+
+A wrong graph is not a cosmetic problem here. If an edge is missed, the dependent is not rebuilt when its dependency changes, and ForgeGraph serves a stale artifact — which breaks the one guarantee the project exists to provide.
+
+The declared graph is also **self-checking**, because it is the same object the compile classpath is built from: a target is compiled against exactly its declared transitive dependencies. So a missing declaration cannot be silent. It is a compile error on the next run:
+
+```
+$ forgegraph run          # b uses a's classes, but does not declare a
+REBUILT  a  no previous build
+FAILED   b  compilation failed (javac exit code 1)
+    b/src/shared/B.java:1: error: cannot find symbol
+    package shared; public class B { int x = A.v(); }
+                                             ^
+```
+
+Over-declaring is safe in the other direction: an unnecessary dependency costs extra rebuilds, never a wrong answer. That asymmetry — under-declaring fails loudly, over-declaring only costs time — is why explicit declaration is the safe default for V1.
 
 ## Known limitations
 
@@ -522,6 +546,7 @@ Where this differs from `PROJECT_SPEC.md`:
 - An invalid or missing source directory aborts planning with exit code 2 instead of producing a `FAILED` target.
 - Benchmarking (specification section 12) is deferred to V2. No timing or speedup figures are produced or claimed.
 - The specification mentions a `metadata/` directory under `.forgegraph/`. Only `state.json`, `artifacts/` and `staging/` exist.
+- Section 15 calls the explanation output `--explain`. It is the `explain <target>` subcommand of section 9.2, which is what is implemented; there is no such flag.
 
 ---
 
