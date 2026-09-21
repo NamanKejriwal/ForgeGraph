@@ -46,10 +46,11 @@ import java.util.TreeMap;
  * configuration -> graph -> scan -> fingerprint -> cache lookup -> plan -> schedule -> javac -> artifact + state
  * </pre>
  *
- * <p>The engine adds no logic of its own to any of those steps: it calls the graph, scanner, fingerprinter,
- * cache, planner and scheduler in that order and passes each one's output to the next. What it does own is the
- * project layout: {@code build.json} in the project root, and everything ForgeGraph writes under
- * {@code .forgegraph/} beside it.
+ * <p>The engine adds no planning, scheduling, cache or compiler logic of its own: it calls the graph, scanner,
+ * fingerprinter, cache, planner and scheduler in that order and passes each one's output to the next. What it does
+ * own is the project layout ({@code build.json} in the project root, and everything ForgeGraph writes under
+ * {@code .forgegraph/} beside it) and one check made while building: after each compile it asks the fingerprinter
+ * again whether the target's sources are still the ones that were planned (see {@link TargetBuilder}).
  *
  * <p>Failures that stop a build before anything runs are thrown: {@link ConfigException} for an invalid
  * {@code build.json}, {@link GraphException} for a cycle or an unknown target, {@link PlanningException} for

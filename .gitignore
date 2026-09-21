@@ -9,3 +9,13 @@ target/
 *.iml
 .vscode/
 .DS_Store
+
+# Compiled and generated files
+*.class
+*.log
+out/
+
+# More IDE metadata
+.classpath
+.project
+.settings/

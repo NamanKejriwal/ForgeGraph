@@ -43,9 +43,11 @@ import java.util.concurrent.atomic.AtomicInteger;
  * against a compile that costs hundreds of milliseconds, so the parallelism that matters is unaffected.
  *
  * <h2>Why it cannot deadlock</h2>
- * Workers never wait for each other or for the scheduler; they only ever add to an unbounded queue. The calling
- * thread waits only while at least one worker is still running, and every worker adds exactly one completion,
- * including when the action throws. Every wait is therefore matched by a completion that is guaranteed to come.
+ * Workers never wait for each other or for the scheduler; besides running the action they only ever add to an
+ * unbounded queue. The calling thread waits only while at least one worker is still running, and every worker adds
+ * exactly one completion, including when the action throws. Every wait is therefore matched by a completion that is
+ * guaranteed to come. (The action itself may take locks of its own: the build's action briefly holds one around the
+ * state file. That is outside this protocol, and it is only ever held around file I/O.)
  *
  * <p>The thread pool is always shut down before {@link #run} returns, on every path.
  */

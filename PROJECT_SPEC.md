@@ -198,8 +198,10 @@ Testing is a core architectural requirement. Tests must be deterministic.
 
 ---
 
-## 12. BENCHMARKING REQUIREMENTS
-The system must generate measurable runtime data:
+## 12. BENCHMARKING REQUIREMENTS (DEFERRED TO V2)
+Benchmarking is **not part of V1**. V1 correctness, architecture and the success criteria in §15 do not depend on benchmark data, and V1 makes no claim of measured speedup. Benchmark infrastructure is a V2 item (§14.2, item 3).
+
+When it is built, the system should generate measurable runtime data:
 * Compare execution time of `build clean` vs. `build run` (incremental).
 * Compare execution time using a single-threaded executor vs. a multi-threaded executor on a wide DAG.
 * Report cache-hit ratio: `(Skipped Targets / Total Targets) * 100`.
@@ -242,8 +244,10 @@ The smallest, highly impressive, complete version:
 Enhancements that materially improve technical depth without feature bloat:
 1. **Parallel Execution:** Activate the `ExecutorService` with `AtomicInteger` in-degree tracking for concurrent compilation.
 2. **Reverse-Dependency Query:** Implementing `build affected <target>`.
-3. **Cache Statistics & Benchmarks:** Measurable console output (Hit ratios, time saved).
+3. **Cache Statistics & Benchmarks:** Measurable console output (Hit ratios, time saved), as specified in §12. Not part of V1.
 4. **Better Failure Reporting:** Rich CLI diagnostic outputs.
+
+> **Scope as delivered.** Items 1 and 2 were pulled forward into V1: the scheduler runs independent targets concurrently (§7) and `build affected` is a V1 command (§9.2). Item 3 (benchmarks and cache statistics, §12) is not part of V1.
 
 ### 14.3 V3 Boundary (Optional / If Time Permits)
 1. **Critical-Path Analysis:** DP algorithm to find the longest path in the DAG based on compile times.

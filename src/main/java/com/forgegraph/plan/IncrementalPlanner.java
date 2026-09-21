@@ -23,7 +23,10 @@ import java.util.TreeSet;
  * <ol>
  *   <li>A target whose lookup is not {@link CacheLookup#HIT} must BUILD.</li>
  *   <li>Every target that depends on a BUILD target, directly or indirectly, must BUILD too. This walks the
- *       reverse dependency index breadth-first from all BUILD targets at once, O(V + E).</li>
+ *       reverse dependency index breadth-first from all BUILD targets at once, O(V + E). When a source changed,
+ *       the fingerprint chain (below) already gives every dependent a mismatch of its own; this walk is what
+ *       also rebuilds the dependents of a target that is rebuilt only because its artifact is missing, and it keeps
+ *       the rule true whatever a fingerprint happens to contain.</li>
  *   <li>Everything else is a HIT that nothing upstream disturbs, and is SKIPped.</li>
  * </ol>
  *
