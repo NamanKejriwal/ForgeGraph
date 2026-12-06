@@ -1,6 +1,52 @@
 # Benchmarks
 
-I wanted real numbers for ForgeGraph before saying anything about speed, so I built a small benchmark, measured, made one change, and measured again with exactly the same setup. Every number below comes from `bench/run.sh`. The raw output of each session is in [`bench/results/before/`](bench/results/before/output.txt) and [`bench/results/after/`](bench/results/after/output.txt).
+I wanted real numbers for ForgeGraph before saying anything about speed, so I built a small benchmark, measured, made one change, and measured again with exactly the same setup. Every number below comes from `bench/run.sh`. The raw output of each session is in [`bench/results/before/`](bench/results/before/output.txt) and [`bench/results/after/`](bench/results/after/output.txt). The sweep and the day of coding are in [`bench/results/sweep/`](bench/results/sweep/output.txt) and [`bench/results/day/`](bench/results/day/output.txt).
+
+## In plain English: how much can change before ForgeGraph stops helping?
+
+ForgeGraph is a build tool. It recompiles a Java project, but only the parts that changed and the parts that depend on them, and it reuses saved results for everything else. I compare it with plain `javac`, a single command that recompiles every file every time.
+
+For this part I generated one project of 100 modules in 5 layers. Each module uses two modules from the layer below, so a change in a low layer ripples up and rebuilds a lot, while a change in the top layer rebuilds only itself. I changed 0, 1, 5, 10, 25, 50 and 100 modules, in two ways.
+
+In the best case I changed the modules that the fewest other modules depend on, starting at the top layer and working down. The top layer holds only 20 modules, so from 25 changed modules upward the changes have to reach into lower layers. In the realistic case I picked modules at random. The picks are repeatable: the random seed is 42, and a bigger level keeps the picks of the smaller ones.
+
+Each cell is the median of 7 timed runs, in seconds. The exact milliseconds, with min and max, are in [`sweep.csv`](bench/results/sweep/sweep.csv).
+
+| Modules changed | Best case: modules rebuilt | Best case: ForgeGraph (s) | Best case: plain javac (s) | Realistic case: modules rebuilt | Realistic case: ForgeGraph (s) | Realistic case: plain javac (s) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 0 | 0.18 | 0.75 | 0 | 0.17 | 0.71 |
+| 1 | 1 | 0.35 | 0.73 | 1 | 0.35 | 0.72 |
+| 5 | 5 | 0.42 | 0.72 | 11 | 0.48 | 0.71 |
+| 10 | 10 | 0.48 | 0.72 | 27 | 0.61 | 0.72 |
+| 25 | 25 | 0.59 | 0.72 | 70 | 0.88 | 0.70 |
+| 50 | 50 | 0.75 | 0.72 | 84 | 0.99 | 0.75 |
+| 100 | 100 | 1.01 | 0.71 | 100 | 1.03 | 0.72 |
+
+- With nothing changed, ForgeGraph needs 0.18 s and plain `javac` 0.75 s. That 0.18 s is the price of starting up and checking that nothing changed.
+- ForgeGraph stays faster than plain `javac` until somewhere between 25% and 50% of the modules change in the best case, and between 10% and 25% in the realistic case. Each is a range between two measured levels; I did not interpolate a single number. At 50% in the best case the two are within 5% of each other (0.75 s against 0.72 s), which is inside the noise, so I read that row as a tie.
+- The realistic case breaks even sooner because every rebuilt module drags its dependents along. Changing 10 random modules rebuilt 27, and changing 25 rebuilt 70 of the 100.
+- When everything changes, ForgeGraph takes about 40% longer than plain `javac` (1.01 s against 0.71 s in the best case). It still hashes every file, makes one compiler call per module and saves its records after each one.
+
+### A day of coding
+
+I also wrote a fixed list of 50 rebuilds on the same project, meant to look like one workday: 10 builds with nothing changed (rebuilding out of habit), 27 that edit one to three modules in the top two layers, 10 that edit one module in the middle layer, and 3 that edit one module in the bottom layer. Five percent of 50 is 2.5. I rounded up to 3, which is the harsher choice for ForgeGraph because a bottom-layer edit rebuilds the most. The list is seeded, so it is the same every time. I ran the whole day three times, once with ForgeGraph and once with a full plain `javac` per build, and took the median total.
+
+```text
+50 builds: ForgeGraph 21.2 s total vs plain javac 41.9 s total (2.0× / 20.7 s saved)
+```
+
+Per build, ForgeGraph's median was 0.20 s when nothing changed, 0.46 s for top-layer edits, 0.51 s for a middle-layer edit and 0.62 s for a bottom-layer edit. Plain `javac` took about 0.8 s every time. All 150 ForgeGraph builds (50 builds on 3 days) passed every check.
+
+The three days did not take the same time. ForgeGraph needed 20.0, 21.2 and 26.3 s; plain `javac` needed 37.8, 41.9 and 52.0 s. Plain `javac` never changed, so the computer itself must have slowed down during the run. I did not find out why. The ratio stayed between 1.9 and 2.0 on every day, so I trust the ratio more than the seconds. [`day.csv`](bench/results/day/day.csv) has one row per build with the median of the three days, and [`day-raw.csv`](bench/results/day/day-raw.csv) has every build.
+
+### What this part does not show
+
+- Real code. The modules are generated and tiny. Real classes take longer to compile, which would shrink ForgeGraph's own overhead as a share of the time.
+- Other machines. One M2 laptop, one JDK, and the machine slowed by about a third during the day run.
+- Other build tools. There is no comparison with Maven or Gradle.
+- Other dependency shapes. Every generated module depends on two modules in the layer below. A real project where most modules depend on one core module could rebuild far more per edit and break even sooner.
+- Other random draws. The realistic case is one draw with seed 42. A different seed picks other modules, rebuilds a different number of them, and could move the break-even range.
+- A measured workday. The mix in the day of coding is my guess at how people work, not data from real developers.
 
 ## Rerun it
 
@@ -9,6 +55,14 @@ bench/run.sh bench/results/after 10 50 200
 ```
 
 This builds the jar, generates the test projects, runs every scenario and writes `results.md`, `raw.csv` and `output.txt` into the folder you name. It exits non-zero if any check fails. It took under 3 minutes after the change; before the change it took about 12.
+
+To rerun the sweep and the day of coding on the 100-module project:
+
+```bash
+bench/run.sh sweep day
+```
+
+This writes `sweep.csv` into `bench/results/sweep/` and `day.csv`, `day-raw.csv` and `summary.txt` into `bench/results/day/`, with the full console output next to them. It took about 11 minutes here: roughly 4 for the sweep and 7 for the day.
 
 ## Machine
 
@@ -40,6 +94,14 @@ One `javac -d out @all-sources.txt` over every source file in the project. It is
 ### Timing
 
 Every run is a separate `java -jar target/forgegraph.jar run` process, timed from outside with `System.nanoTime()` from start to exit. So each number includes starting the JVM. Edits and deleting the cache happen before the timer starts. Each scenario gets 2 warm-up runs that are thrown away, then 7 measured runs. I report the median, with min and max in the result files.
+
+### The sweep and the day of coding
+
+Both use the timing described above and the checks described below. Every run is a separate `java -jar target/forgegraph.jar run` process, started from an up-to-date project after a real one-line code edit in each chosen module.
+
+In the sweep, each level gets 2 warm-up runs and 7 measured runs. Plain `javac` is timed the same way right before each level, so every row has a baseline taken at the same moment; that is why the plain `javac` column moves a little from row to row. `modules_rebuilt` in `sweep.csv` is the size of the expected set. Every run checks that exactly that set was rebuilt, so a mismatch would have made the row `WRONG`, and none did.
+
+The day has no warm-up runs, because each day starts on a fresh project and the three days are the repetitions. After every one of the 50 builds the artifacts are compared byte for byte with a clean build of a copy, outside the timer. The edit for build N writes the number N into the edited line, so every edit really changes the file. In `day.csv`, each time is the median of that build over the three days.
 
 ### Correctness
 
