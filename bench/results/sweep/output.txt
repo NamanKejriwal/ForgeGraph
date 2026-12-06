@@ -1,0 +1,74 @@
+== Machine
+CPU:   Apple M2, 8 cores
+RAM:   16 GB
+OS:    macOS 27.2.1
+java:  /opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home/bin/java
+       openjdk version "21.0.11" 2026-04-21
+       OpenJDK Runtime Environment Homebrew (build 21.0.11)
+       OpenJDK 64-Bit Server VM Homebrew (build 21.0.11, mixed mode, sharing)
+javac: /opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home/bin/javac (javac 21.0.11)
+Date:  2026-12-07 02:37
+
+== 100 modules, 500 source files, seed 42, in /var/folders/h5/j0n3yc_d6dj82flb5559rzw80000gn/T/forgegraph-sweep-7663252056863694838
+best 0%: changing []
+  plain javac Stats[median=750, min=733, max=766]
+best 0%: Stats[median=177, min=173, max=183]
+best 1%: changing [t080]
+  plain javac Stats[median=730, min=713, max=829]
+best 1%: Stats[median=354, min=350, max=492]
+best 5%: changing [t080, t081, t082, t083, t084]
+  plain javac Stats[median=720, min=708, max=728]
+best 5%: Stats[median=422, min=408, max=428]
+best 10%: changing [t080, t081, t082, t083, t084, t085, t086, t087, t088, t089]
+  plain javac Stats[median=715, min=688, max=729]
+best 10%: Stats[median=482, min=473, max=496]
+best 25%: changing [t080, t081, t082, t083, t084, t085, t086, t087, t088, t089, t090, t091, t092, t093, t094, t095, t096, t097, t098, t099, t060, t061, t062, t063, t064]
+  plain javac Stats[median=718, min=704, max=722]
+best 25%: Stats[median=590, min=582, max=720]
+best 50%: changing [t080, t081, t082, t083, t084, t085, t086, t087, t088, t089, t090, t091, t092, t093, t094, t095, t096, t097, t098, t099, t060, t061, t062, t063, t064, t065, t066, t067, t068, t069, t070, t071, t072, t073, t074, t075, t076, t077, t078, t079, t040, t041, t042, t043, t044, t045, t046, t047, t048, t049]
+  plain javac Stats[median=715, min=700, max=723]
+best 50%: Stats[median=751, min=730, max=770]
+best 100%: changing [t080, t081, t082, t083, t084, t085, t086, t087, t088, t089, t090, t091, t092, t093, t094, t095, t096, t097, t098, t099, t060, t061, t062, t063, t064, t065, t066, t067, t068, t069, t070, t071, t072, t073, t074, t075, t076, t077, t078, t079, t040, t041, t042, t043, t044, t045, t046, t047, t048, t049, t050, t051, t052, t053, t054, t055, t056, t057, t058, t059, t020, t021, t022, t023, t024, t025, t026, t027, t028, t029, t030, t031, t032, t033, t034, t035, t036, t037, t038, t039, t000, t001, t002, t003, t004, t005, t006, t007, t008, t009, t010, t011, t012, t013, t014, t015, t016, t017, t018, t019]
+  plain javac Stats[median=714, min=712, max=720]
+best 100%: Stats[median=1013, min=998, max=1113]
+realistic 0%: changing []
+  plain javac Stats[median=708, min=706, max=713]
+realistic 0%: Stats[median=170, min=169, max=172]
+realistic 1%: changing [t087]
+  plain javac Stats[median=723, min=679, max=794]
+realistic 1%: Stats[median=346, min=344, max=362]
+realistic 5%: changing [t087, t063, t071, t069, t081]
+  plain javac Stats[median=714, min=706, max=719]
+realistic 5%: Stats[median=483, min=466, max=493]
+realistic 10%: changing [t087, t063, t071, t069, t081, t054, t070, t051, t012, t064]
+  plain javac Stats[median=715, min=691, max=721]
+realistic 10%: Stats[median=611, min=598, max=627]
+realistic 25%: changing [t087, t063, t071, t069, t081, t054, t070, t051, t012, t064, t024, t041, t060, t097, t003, t098, t006, t046, t045, t055, t037, t021, t057, t089, t008]
+  plain javac Stats[median=700, min=678, max=720]
+realistic 25%: Stats[median=883, min=866, max=1152]
+realistic 50%: changing [t087, t063, t071, t069, t081, t054, t070, t051, t012, t064, t024, t041, t060, t097, t003, t098, t006, t046, t045, t055, t037, t021, t057, t089, t008, t013, t091, t092, t036, t010, t004, t053, t073, t074, t076, t077, t095, t083, t078, t017, t042, t084, t016, t033, t062, t058, t052, t067, t028, t050]
+  plain javac Stats[median=750, min=736, max=895]
+realistic 50%: Stats[median=993, min=964, max=1023]
+realistic 100%: changing [t087, t063, t071, t069, t081, t054, t070, t051, t012, t064, t024, t041, t060, t097, t003, t098, t006, t046, t045, t055, t037, t021, t057, t089, t008, t013, t091, t092, t036, t010, t004, t053, t073, t074, t076, t077, t095, t083, t078, t017, t042, t084, t016, t033, t062, t058, t052, t067, t028, t050, t043, t093, t005, t056, t039, t031, t049, t023, t022, t072, t014, t025, t061, t011, t075, t065, t020, t085, t027, t079, t099, t019, t059, t044, t066, t047, t009, t026, t088, t040, t035, t029, t086, t000, t082, t038, t094, t096, t090, t002, t080, t007, t032, t001, t015, t018, t068, t034, t048, t030]
+  plain javac Stats[median=716, min=701, max=732]
+realistic 100%: Stats[median=1029, min=1000, max=1043]
+
+case,percent_changed,modules_changed,modules_rebuilt,forgegraph_median_ms,forgegraph_min_ms,forgegraph_max_ms,javac_median_ms,correct
+best,0,0,0,177,173,183,750,yes
+best,1,1,1,354,350,492,730,yes
+best,5,5,5,422,408,428,720,yes
+best,10,10,10,482,473,496,715,yes
+best,25,25,25,590,582,720,718,yes
+best,50,50,50,751,730,770,715,yes
+best,100,100,100,1013,998,1113,714,yes
+realistic,0,0,0,170,169,172,708,yes
+realistic,1,1,1,346,344,362,723,yes
+realistic,5,5,11,483,466,493,714,yes
+realistic,10,10,27,611,598,627,715,yes
+realistic,25,25,70,883,866,1152,700,yes
+realistic,50,50,84,993,964,1023,750,yes
+realistic,100,100,100,1029,1000,1043,716,yes
+Break-even, best case: between 25% and 50%
+Break-even, realistic case: between 10% and 25%
+Seed for the realistic case: 42
+Wrote bench/results/sweep/sweep.csv

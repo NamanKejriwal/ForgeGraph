@@ -1,0 +1,15 @@
+case,percent_changed,modules_changed,modules_rebuilt,forgegraph_median_ms,forgegraph_min_ms,forgegraph_max_ms,javac_median_ms,correct
+best,0,0,0,177,173,183,750,yes
+best,1,1,1,354,350,492,730,yes
+best,5,5,5,422,408,428,720,yes
+best,10,10,10,482,473,496,715,yes
+best,25,25,25,590,582,720,718,yes
+best,50,50,50,751,730,770,715,yes
+best,100,100,100,1013,998,1113,714,yes
+realistic,0,0,0,170,169,172,708,yes
+realistic,1,1,1,346,344,362,723,yes
+realistic,5,5,11,483,466,493,714,yes
+realistic,10,10,27,611,598,627,715,yes
+realistic,25,25,70,883,866,1152,700,yes
+realistic,50,50,84,993,964,1023,750,yes
+realistic,100,100,100,1029,1000,1043,716,yes
