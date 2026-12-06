@@ -22,7 +22,7 @@ import java.util.stream.Stream;
  * at positions j and (j + 1) % width in layer k - 1. Every target has {@value #CLASSES} classes, and its last class
  * calls into each dependency, so javac really needs the dependencies on the classpath.
  */
-public final class ProjectGenerator {
+final class ProjectGenerator {
 
     private static final int LAYERS = 5;
     private static final int CLASSES = 5;
@@ -34,10 +34,10 @@ public final class ProjectGenerator {
     }
 
     /** What the benchmark needs to know about a generated project. */
-    public record Project(Path root, Map<String, List<String>> dependencies, String leaf, String core) {
+    record Project(Path root, Map<String, List<String>> dependencies, String leaf, String core) {
 
         /** The changed target plus every target that depends on it, directly or through others. */
-        public Set<String> expectedRebuild(String changed) {
+        Set<String> expectedRebuild(String changed) {
             Set<String> result = new TreeSet<>();
             Deque<String> queue = new ArrayDeque<>();
             result.add(changed);
@@ -54,7 +54,7 @@ public final class ProjectGenerator {
         }
 
         /** Every .java file in the project, sorted. */
-        public List<Path> sourceFiles() throws IOException {
+        List<Path> sourceFiles() throws IOException {
             try (Stream<Path> files = Files.walk(root)) {
                 return files.filter(f -> f.toString().endsWith(".java"))
                         .sorted()
@@ -63,7 +63,7 @@ public final class ProjectGenerator {
         }
     }
 
-    public static Project generate(Path root, int targetCount) throws IOException {
+    static Project generate(Path root, int targetCount) throws IOException {
         if (targetCount % LAYERS != 0 || targetCount / LAYERS < 2) {
             throw new IllegalArgumentException("Target count must be a multiple of " + LAYERS + " and at least "
                     + (2 * LAYERS) + ", got " + targetCount);
@@ -92,10 +92,10 @@ public final class ProjectGenerator {
     }
 
     /** Changes the number returned on one marked line, so the change is real code. */
-    public static void editCode(Project project, String target, int n) throws IOException {
+    static void editCode(Project project, String target, int n) throws IOException {
         Path file = classFile(project.root(), target, 0);
         String content = Files.readString(file);
-        String edited = content.replaceAll("return -?\\d+; " + CODE_EDIT_MARKER, "return " + n + "; " + CODE_EDIT_MARKER);
+        String edited = content.replaceAll("return \\d+; " + CODE_EDIT_MARKER, "return " + n + "; " + CODE_EDIT_MARKER);
         if (edited.equals(content)) {
             throw new IllegalStateException("Edit did not change " + file + "; was " + n + " used before?");
         }
@@ -103,7 +103,7 @@ public final class ProjectGenerator {
     }
 
     /** Adds a comment line at the end of a file. The compiled classes do not change. */
-    public static void editComment(Project project, String target, int n) throws IOException {
+    static void editComment(Project project, String target, int n) throws IOException {
         Path file = classFile(project.root(), target, 1);
         Files.writeString(file, Files.readString(file) + "// comment edit " + n + "\n");
     }

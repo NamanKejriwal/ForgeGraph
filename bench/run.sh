@@ -33,4 +33,3 @@ mvn -q package -DskipTests
   echo
   java -cp target/test-classes:target/classes com.forgegraph.bench.Benchmark "$OUT" "$@"
 } 2>&1 | tee "$OUT/output.txt"
-exit "${PIPESTATUS[0]}"

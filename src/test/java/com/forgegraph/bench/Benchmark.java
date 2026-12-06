@@ -128,14 +128,14 @@ public final class Benchmark {
             record(times, project.dependencies().size(), scenario.name(), run, timed.millis(), rebuilt.size() + "," + ok);
         }
 
-        boolean sameAsClean = matchesCleanBuild(project, work);
-        if (!sameAsClean) {
+        if (!matchesCleanBuild(project, work)) {
+            correct = false;
             System.out.println("WRONG: artifacts after '" + scenario.name() + "' differ from a clean build");
         }
         Stats stats = Stats.of(times);
-        System.out.println(scenario.name() + ": " + stats + (correct && sameAsClean ? "" : "  WRONG"));
+        System.out.println(scenario.name() + ": " + stats + (correct ? "" : "  WRONG"));
         return new Row(scenario.name(), project.dependencies().size(), stats, baseline,
-                scenario.expected().size(), correct && sameAsClean);
+                scenario.expected().size(), correct);
     }
 
     /** One javac call over every source file: what you would do without a build tool. */
