@@ -1,0 +1,5 @@
+50 builds: ForgeGraph 21.2 s total vs plain javac 41.9 s total (2.0× / 20.7 s saved)
+day 1: ForgeGraph 19997 ms, javac 37769 ms
+day 2: ForgeGraph 21189 ms, javac 41909 ms
+day 3: ForgeGraph 26277 ms, javac 51987 ms
+Seed: 42

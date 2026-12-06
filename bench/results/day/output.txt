@@ -1,0 +1,273 @@
+== Machine
+CPU:   Apple M2, 8 cores
+RAM:   16 GB
+OS:    macOS 27.2.1
+java:  /opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home/bin/java
+       openjdk version "21.0.11" 2026-04-21
+       OpenJDK Runtime Environment Homebrew (build 21.0.11)
+       OpenJDK 64-Bit Server VM Homebrew (build 21.0.11, mixed mode, sharing)
+javac: /opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home/bin/javac (javac 21.0.11)
+Date:  2026-12-07 02:40
+
+step 1: upper layers [t062, t071]
+step 2: no change []
+step 3: upper layers [t064, t076]
+step 4: no change []
+step 5: no change []
+step 6: middle layer [t049]
+step 7: core (bottom layer) [t001]
+step 8: middle layer [t045]
+step 9: middle layer [t053]
+step 10: upper layers [t063, t087]
+step 11: upper layers [t091]
+step 12: middle layer [t052]
+step 13: upper layers [t093]
+step 14: upper layers [t065, t092]
+step 15: upper layers [t075]
+step 16: middle layer [t053]
+step 17: upper layers [t065, t086, t088]
+step 18: no change []
+step 19: no change []
+step 20: upper layers [t085, t086, t098]
+step 21: middle layer [t053]
+step 22: upper layers [t071, t097]
+step 23: upper layers [t087]
+step 24: upper layers [t092]
+step 25: middle layer [t049]
+step 26: upper layers [t083, t095]
+step 27: upper layers [t094, t098]
+step 28: middle layer [t040]
+step 29: upper layers [t093]
+step 30: core (bottom layer) [t011]
+step 31: upper layers [t083, t085, t099]
+step 32: middle layer [t052]
+step 33: no change []
+step 34: upper layers [t079, t082]
+step 35: upper layers [t068, t086, t098]
+step 36: no change []
+step 37: upper layers [t065, t082, t093]
+step 38: upper layers [t065, t071, t092]
+step 39: upper layers [t076]
+step 40: upper layers [t095]
+step 41: no change []
+step 42: upper layers [t067]
+step 43: upper layers [t083]
+step 44: no change []
+step 45: upper layers [t069, t079, t095]
+step 46: core (bottom layer) [t014]
+step 47: middle layer [t052]
+step 48: no change []
+step 49: upper layers [t075, t097]
+step 50: upper layers [t061, t062, t067]
+== day 1 of 3, 100 modules, in /var/folders/h5/j0n3yc_d6dj82flb5559rzw80000gn/T/forgegraph-day-14050369382723211318
+step 1 (upper layers, 2 edited, 6 rebuilt): ForgeGraph 443 ms, javac 741 ms
+step 2 (no change, 0 edited, 0 rebuilt): ForgeGraph 183 ms, javac 681 ms
+step 3 (upper layers, 2 edited, 6 rebuilt): ForgeGraph 449 ms, javac 718 ms
+step 4 (no change, 0 edited, 0 rebuilt): ForgeGraph 173 ms, javac 679 ms
+step 5 (no change, 0 edited, 0 rebuilt): ForgeGraph 178 ms, javac 700 ms
+step 6 (middle layer, 1 edited, 6 rebuilt): ForgeGraph 454 ms, javac 682 ms
+step 7 (core (bottom layer), 1 edited, 15 rebuilt): ForgeGraph 539 ms, javac 690 ms
+step 8 (middle layer, 1 edited, 6 rebuilt): ForgeGraph 441 ms, javac 716 ms
+step 9 (middle layer, 1 edited, 6 rebuilt): ForgeGraph 460 ms, javac 692 ms
+step 10 (upper layers, 2 edited, 4 rebuilt): ForgeGraph 427 ms, javac 689 ms
+step 11 (upper layers, 1 edited, 1 rebuilt): ForgeGraph 353 ms, javac 710 ms
+step 12 (middle layer, 1 edited, 6 rebuilt): ForgeGraph 456 ms, javac 684 ms
+step 13 (upper layers, 1 edited, 1 rebuilt): ForgeGraph 366 ms, javac 680 ms
+step 14 (upper layers, 2 edited, 4 rebuilt): ForgeGraph 417 ms, javac 691 ms
+step 15 (upper layers, 1 edited, 3 rebuilt): ForgeGraph 411 ms, javac 699 ms
+step 16 (middle layer, 1 edited, 6 rebuilt): ForgeGraph 459 ms, javac 702 ms
+step 17 (upper layers, 3 edited, 5 rebuilt): ForgeGraph 440 ms, javac 709 ms
+step 18 (no change, 0 edited, 0 rebuilt): ForgeGraph 180 ms, javac 717 ms
+step 19 (no change, 0 edited, 0 rebuilt): ForgeGraph 176 ms, javac 712 ms
+step 20 (upper layers, 3 edited, 3 rebuilt): ForgeGraph 410 ms, javac 709 ms
+step 21 (middle layer, 1 edited, 6 rebuilt): ForgeGraph 459 ms, javac 727 ms
+step 22 (upper layers, 2 edited, 4 rebuilt): ForgeGraph 416 ms, javac 732 ms
+step 23 (upper layers, 1 edited, 1 rebuilt): ForgeGraph 356 ms, javac 735 ms
+step 24 (upper layers, 1 edited, 1 rebuilt): ForgeGraph 357 ms, javac 733 ms
+step 25 (middle layer, 1 edited, 6 rebuilt): ForgeGraph 475 ms, javac 745 ms
+step 26 (upper layers, 2 edited, 2 rebuilt): ForgeGraph 377 ms, javac 761 ms
+step 27 (upper layers, 2 edited, 2 rebuilt): ForgeGraph 403 ms, javac 758 ms
+step 28 (middle layer, 1 edited, 6 rebuilt): ForgeGraph 470 ms, javac 746 ms
+step 29 (upper layers, 1 edited, 1 rebuilt): ForgeGraph 386 ms, javac 767 ms
+step 30 (core (bottom layer), 1 edited, 15 rebuilt): ForgeGraph 567 ms, javac 775 ms
+step 31 (upper layers, 3 edited, 3 rebuilt): ForgeGraph 407 ms, javac 779 ms
+step 32 (middle layer, 1 edited, 6 rebuilt): ForgeGraph 482 ms, javac 767 ms
+step 33 (no change, 0 edited, 0 rebuilt): ForgeGraph 193 ms, javac 760 ms
+step 34 (upper layers, 2 edited, 4 rebuilt): ForgeGraph 452 ms, javac 786 ms
+step 35 (upper layers, 3 edited, 5 rebuilt): ForgeGraph 442 ms, javac 788 ms
+step 36 (no change, 0 edited, 0 rebuilt): ForgeGraph 192 ms, javac 771 ms
+step 37 (upper layers, 3 edited, 5 rebuilt): ForgeGraph 497 ms, javac 831 ms
+step 38 (upper layers, 3 edited, 7 rebuilt): ForgeGraph 511 ms, javac 837 ms
+step 39 (upper layers, 1 edited, 3 rebuilt): ForgeGraph 462 ms, javac 813 ms
+step 40 (upper layers, 1 edited, 1 rebuilt): ForgeGraph 384 ms, javac 821 ms
+step 41 (no change, 0 edited, 0 rebuilt): ForgeGraph 200 ms, javac 808 ms
+step 42 (upper layers, 1 edited, 3 rebuilt): ForgeGraph 474 ms, javac 843 ms
+step 43 (upper layers, 1 edited, 1 rebuilt): ForgeGraph 430 ms, javac 878 ms
+step 44 (no change, 0 edited, 0 rebuilt): ForgeGraph 203 ms, javac 830 ms
+step 45 (upper layers, 3 edited, 7 rebuilt): ForgeGraph 538 ms, javac 853 ms
+step 46 (core (bottom layer), 1 edited, 15 rebuilt): ForgeGraph 750 ms, javac 847 ms
+step 47 (middle layer, 1 edited, 6 rebuilt): ForgeGraph 508 ms, javac 814 ms
+step 48 (no change, 0 edited, 0 rebuilt): ForgeGraph 197 ms, javac 805 ms
+step 49 (upper layers, 2 edited, 4 rebuilt): ForgeGraph 485 ms, javac 827 ms
+step 50 (upper layers, 3 edited, 8 rebuilt): ForgeGraph 509 ms, javac 831 ms
+== day 2 of 3, 100 modules, in /var/folders/h5/j0n3yc_d6dj82flb5559rzw80000gn/T/forgegraph-day-15598076048549211900
+step 1 (upper layers, 2 edited, 6 rebuilt): ForgeGraph 531 ms, javac 838 ms
+step 2 (no change, 0 edited, 0 rebuilt): ForgeGraph 196 ms, javac 781 ms
+step 3 (upper layers, 2 edited, 6 rebuilt): ForgeGraph 488 ms, javac 825 ms
+step 4 (no change, 0 edited, 0 rebuilt): ForgeGraph 198 ms, javac 816 ms
+step 5 (no change, 0 edited, 0 rebuilt): ForgeGraph 200 ms, javac 792 ms
+step 6 (middle layer, 1 edited, 6 rebuilt): ForgeGraph 512 ms, javac 815 ms
+step 7 (core (bottom layer), 1 edited, 15 rebuilt): ForgeGraph 597 ms, javac 822 ms
+step 8 (middle layer, 1 edited, 6 rebuilt): ForgeGraph 510 ms, javac 798 ms
+step 9 (middle layer, 1 edited, 6 rebuilt): ForgeGraph 522 ms, javac 817 ms
+step 10 (upper layers, 2 edited, 4 rebuilt): ForgeGraph 464 ms, javac 833 ms
+step 11 (upper layers, 1 edited, 1 rebuilt): ForgeGraph 395 ms, javac 814 ms
+step 12 (middle layer, 1 edited, 6 rebuilt): ForgeGraph 509 ms, javac 818 ms
+step 13 (upper layers, 1 edited, 1 rebuilt): ForgeGraph 401 ms, javac 815 ms
+step 14 (upper layers, 2 edited, 4 rebuilt): ForgeGraph 461 ms, javac 999 ms
+step 15 (upper layers, 1 edited, 3 rebuilt): ForgeGraph 459 ms, javac 805 ms
+step 16 (middle layer, 1 edited, 6 rebuilt): ForgeGraph 498 ms, javac 801 ms
+step 17 (upper layers, 3 edited, 5 rebuilt): ForgeGraph 497 ms, javac 828 ms
+step 18 (no change, 0 edited, 0 rebuilt): ForgeGraph 199 ms, javac 793 ms
+step 19 (no change, 0 edited, 0 rebuilt): ForgeGraph 199 ms, javac 800 ms
+step 20 (upper layers, 3 edited, 3 rebuilt): ForgeGraph 422 ms, javac 808 ms
+step 21 (middle layer, 1 edited, 6 rebuilt): ForgeGraph 513 ms, javac 815 ms
+step 22 (upper layers, 2 edited, 4 rebuilt): ForgeGraph 468 ms, javac 812 ms
+step 23 (upper layers, 1 edited, 1 rebuilt): ForgeGraph 389 ms, javac 792 ms
+step 24 (upper layers, 1 edited, 1 rebuilt): ForgeGraph 393 ms, javac 809 ms
+step 25 (middle layer, 1 edited, 6 rebuilt): ForgeGraph 496 ms, javac 804 ms
+step 26 (upper layers, 2 edited, 2 rebuilt): ForgeGraph 411 ms, javac 810 ms
+step 27 (upper layers, 2 edited, 2 rebuilt): ForgeGraph 412 ms, javac 793 ms
+step 28 (middle layer, 1 edited, 6 rebuilt): ForgeGraph 499 ms, javac 804 ms
+step 29 (upper layers, 1 edited, 1 rebuilt): ForgeGraph 388 ms, javac 803 ms
+step 30 (core (bottom layer), 1 edited, 15 rebuilt): ForgeGraph 589 ms, javac 797 ms
+step 31 (upper layers, 3 edited, 3 rebuilt): ForgeGraph 419 ms, javac 811 ms
+step 32 (middle layer, 1 edited, 6 rebuilt): ForgeGraph 515 ms, javac 790 ms
+step 33 (no change, 0 edited, 0 rebuilt): ForgeGraph 195 ms, javac 794 ms
+step 34 (upper layers, 2 edited, 4 rebuilt): ForgeGraph 477 ms, javac 808 ms
+step 35 (upper layers, 3 edited, 5 rebuilt): ForgeGraph 499 ms, javac 798 ms
+step 36 (no change, 0 edited, 0 rebuilt): ForgeGraph 189 ms, javac 1008 ms
+step 37 (upper layers, 3 edited, 5 rebuilt): ForgeGraph 487 ms, javac 820 ms
+step 38 (upper layers, 3 edited, 7 rebuilt): ForgeGraph 508 ms, javac 866 ms
+step 39 (upper layers, 1 edited, 3 rebuilt): ForgeGraph 463 ms, javac 869 ms
+step 40 (upper layers, 1 edited, 1 rebuilt): ForgeGraph 401 ms, javac 829 ms
+step 41 (no change, 0 edited, 0 rebuilt): ForgeGraph 211 ms, javac 1007 ms
+step 42 (upper layers, 1 edited, 3 rebuilt): ForgeGraph 459 ms, javac 844 ms
+step 43 (upper layers, 1 edited, 1 rebuilt): ForgeGraph 408 ms, javac 857 ms
+step 44 (no change, 0 edited, 0 rebuilt): ForgeGraph 197 ms, javac 799 ms
+step 45 (upper layers, 3 edited, 7 rebuilt): ForgeGraph 499 ms, javac 839 ms
+step 46 (core (bottom layer), 1 edited, 15 rebuilt): ForgeGraph 623 ms, javac 849 ms
+step 47 (middle layer, 1 edited, 6 rebuilt): ForgeGraph 509 ms, javac 957 ms
+step 48 (no change, 0 edited, 0 rebuilt): ForgeGraph 196 ms, javac 829 ms
+step 49 (upper layers, 2 edited, 4 rebuilt): ForgeGraph 517 ms, javac 1025 ms
+step 50 (upper layers, 3 edited, 8 rebuilt): ForgeGraph 601 ms, javac 1053 ms
+== day 3 of 3, 100 modules, in /var/folders/h5/j0n3yc_d6dj82flb5559rzw80000gn/T/forgegraph-day-2351030009349107722
+step 1 (upper layers, 2 edited, 6 rebuilt): ForgeGraph 574 ms, javac 931 ms
+step 2 (no change, 0 edited, 0 rebuilt): ForgeGraph 209 ms, javac 961 ms
+step 3 (upper layers, 2 edited, 6 rebuilt): ForgeGraph 506 ms, javac 885 ms
+step 4 (no change, 0 edited, 0 rebuilt): ForgeGraph 212 ms, javac 902 ms
+step 5 (no change, 0 edited, 0 rebuilt): ForgeGraph 276 ms, javac 875 ms
+step 6 (middle layer, 1 edited, 6 rebuilt): ForgeGraph 543 ms, javac 867 ms
+step 7 (core (bottom layer), 1 edited, 15 rebuilt): ForgeGraph 672 ms, javac 1009 ms
+step 8 (middle layer, 1 edited, 6 rebuilt): ForgeGraph 549 ms, javac 851 ms
+step 9 (middle layer, 1 edited, 6 rebuilt): ForgeGraph 525 ms, javac 1009 ms
+step 10 (upper layers, 2 edited, 4 rebuilt): ForgeGraph 487 ms, javac 857 ms
+step 11 (upper layers, 1 edited, 1 rebuilt): ForgeGraph 406 ms, javac 830 ms
+step 12 (middle layer, 1 edited, 6 rebuilt): ForgeGraph 619 ms, javac 933 ms
+step 13 (upper layers, 1 edited, 1 rebuilt): ForgeGraph 435 ms, javac 961 ms
+step 14 (upper layers, 2 edited, 4 rebuilt): ForgeGraph 555 ms, javac 1060 ms
+step 15 (upper layers, 1 edited, 3 rebuilt): ForgeGraph 531 ms, javac 945 ms
+step 16 (middle layer, 1 edited, 6 rebuilt): ForgeGraph 553 ms, javac 977 ms
+step 17 (upper layers, 3 edited, 5 rebuilt): ForgeGraph 526 ms, javac 916 ms
+step 18 (no change, 0 edited, 0 rebuilt): ForgeGraph 210 ms, javac 882 ms
+step 19 (no change, 0 edited, 0 rebuilt): ForgeGraph 208 ms, javac 983 ms
+step 20 (upper layers, 3 edited, 3 rebuilt): ForgeGraph 448 ms, javac 903 ms
+step 21 (middle layer, 1 edited, 6 rebuilt): ForgeGraph 704 ms, javac 994 ms
+step 22 (upper layers, 2 edited, 4 rebuilt): ForgeGraph 623 ms, javac 1286 ms
+step 23 (upper layers, 1 edited, 1 rebuilt): ForgeGraph 508 ms, javac 1144 ms
+step 24 (upper layers, 1 edited, 1 rebuilt): ForgeGraph 501 ms, javac 1044 ms
+step 25 (middle layer, 1 edited, 6 rebuilt): ForgeGraph 601 ms, javac 994 ms
+step 26 (upper layers, 2 edited, 2 rebuilt): ForgeGraph 498 ms, javac 1145 ms
+step 27 (upper layers, 2 edited, 2 rebuilt): ForgeGraph 548 ms, javac 1133 ms
+step 28 (middle layer, 1 edited, 6 rebuilt): ForgeGraph 642 ms, javac 1089 ms
+step 29 (upper layers, 1 edited, 1 rebuilt): ForgeGraph 476 ms, javac 1112 ms
+step 30 (core (bottom layer), 1 edited, 15 rebuilt): ForgeGraph 719 ms, javac 1138 ms
+step 31 (upper layers, 3 edited, 3 rebuilt): ForgeGraph 534 ms, javac 1445 ms
+step 32 (middle layer, 1 edited, 6 rebuilt): ForgeGraph 603 ms, javac 1075 ms
+step 33 (no change, 0 edited, 0 rebuilt): ForgeGraph 253 ms, javac 1001 ms
+step 34 (upper layers, 2 edited, 4 rebuilt): ForgeGraph 541 ms, javac 929 ms
+step 35 (upper layers, 3 edited, 5 rebuilt): ForgeGraph 527 ms, javac 901 ms
+step 36 (no change, 0 edited, 0 rebuilt): ForgeGraph 221 ms, javac 899 ms
+step 37 (upper layers, 3 edited, 5 rebuilt): ForgeGraph 523 ms, javac 884 ms
+step 38 (upper layers, 3 edited, 7 rebuilt): ForgeGraph 799 ms, javac 1040 ms
+step 39 (upper layers, 1 edited, 3 rebuilt): ForgeGraph 606 ms, javac 1010 ms
+step 40 (upper layers, 1 edited, 1 rebuilt): ForgeGraph 456 ms, javac 1022 ms
+step 41 (no change, 0 edited, 0 rebuilt): ForgeGraph 225 ms, javac 979 ms
+step 42 (upper layers, 1 edited, 3 rebuilt): ForgeGraph 566 ms, javac 991 ms
+step 43 (upper layers, 1 edited, 1 rebuilt): ForgeGraph 551 ms, javac 1074 ms
+step 44 (no change, 0 edited, 0 rebuilt): ForgeGraph 225 ms, javac 1153 ms
+step 45 (upper layers, 3 edited, 7 rebuilt): ForgeGraph 878 ms, javac 1395 ms
+step 46 (core (bottom layer), 1 edited, 15 rebuilt): ForgeGraph 866 ms, javac 1192 ms
+step 47 (middle layer, 1 edited, 6 rebuilt): ForgeGraph 703 ms, javac 1358 ms
+step 48 (no change, 0 edited, 0 rebuilt): ForgeGraph 421 ms, javac 1538 ms
+step 49 (upper layers, 2 edited, 4 rebuilt): ForgeGraph 898 ms, javac 1181 ms
+step 50 (upper layers, 3 edited, 8 rebuilt): ForgeGraph 1017 ms, javac 1304 ms
+
+step,kind_of_edit,modules_changed,modules_rebuilt,forgegraph_ms,javac_ms,correct
+1,upper layers,2,6,531,838,yes
+2,no change,0,0,196,781,yes
+3,upper layers,2,6,488,825,yes
+4,no change,0,0,198,816,yes
+5,no change,0,0,200,792,yes
+6,middle layer,1,6,512,815,yes
+7,core (bottom layer),1,15,597,822,yes
+8,middle layer,1,6,510,798,yes
+9,middle layer,1,6,522,817,yes
+10,upper layers,2,4,464,833,yes
+11,upper layers,1,1,395,814,yes
+12,middle layer,1,6,509,818,yes
+13,upper layers,1,1,401,815,yes
+14,upper layers,2,4,461,999,yes
+15,upper layers,1,3,459,805,yes
+16,middle layer,1,6,498,801,yes
+17,upper layers,3,5,497,828,yes
+18,no change,0,0,199,793,yes
+19,no change,0,0,199,800,yes
+20,upper layers,3,3,422,808,yes
+21,middle layer,1,6,513,815,yes
+22,upper layers,2,4,468,812,yes
+23,upper layers,1,1,389,792,yes
+24,upper layers,1,1,393,809,yes
+25,middle layer,1,6,496,804,yes
+26,upper layers,2,2,411,810,yes
+27,upper layers,2,2,412,793,yes
+28,middle layer,1,6,499,804,yes
+29,upper layers,1,1,388,803,yes
+30,core (bottom layer),1,15,589,797,yes
+31,upper layers,3,3,419,811,yes
+32,middle layer,1,6,515,790,yes
+33,no change,0,0,195,794,yes
+34,upper layers,2,4,477,808,yes
+35,upper layers,3,5,499,798,yes
+36,no change,0,0,192,899,yes
+37,upper layers,3,5,497,831,yes
+38,upper layers,3,7,511,866,yes
+39,upper layers,1,3,463,869,yes
+40,upper layers,1,1,401,829,yes
+41,no change,0,0,211,979,yes
+42,upper layers,1,3,474,844,yes
+43,upper layers,1,1,430,878,yes
+44,no change,0,0,203,830,yes
+45,upper layers,3,7,538,853,yes
+46,core (bottom layer),1,15,750,849,yes
+47,middle layer,1,6,509,957,yes
+48,no change,0,0,197,829,yes
+49,upper layers,2,4,517,1025,yes
+50,upper layers,3,8,601,1053,yes
+
+50 builds: ForgeGraph 21.2 s total vs plain javac 41.9 s total (2.0× / 20.7 s saved)
+day 1: ForgeGraph 19997 ms, javac 37769 ms
+day 2: ForgeGraph 21189 ms, javac 41909 ms
+day 3: ForgeGraph 26277 ms, javac 51987 ms
+Seed: 42
+Wrote day.csv, day-raw.csv and summary.txt in bench/results/day
