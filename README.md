@@ -466,7 +466,7 @@ A crash in the short window between removing the old artifact and renaming the n
 
 ## Testing
 
-`mvn clean package` runs **908 tests: 0 failures, 0 errors, 0 skipped** (verified on macOS with JDK 21 for the current tree). The suite includes:
+`mvn clean package` runs **908 tests: 0 failures, 0 errors, 0 skipped** (verified on macOS, with Maven running on JDK 26 and the pom pinning `release 21`; the tests that call `javac` used the JDK 21 `javac` on the `PATH`). The suite includes:
 
 - **Unit tests** for each package: graph algorithms, config validation, fingerprints, scanner, cache, state store, planner, scheduler, explainer, CLI.
 - **Integration and end-to-end tests** that drive `BuildEngine` and the CLI, including a test that launches the program in a separate JVM.
