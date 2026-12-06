@@ -194,6 +194,36 @@ class JavacCompilerTest {
     }
 
     @Test
+    void anAnnotationProcessorThatCrashesIsAFailedResultWithTheCrashInTheOutput() throws IOException {
+        // The javac command exits with 4 and prints the stack trace when a processor throws; the in-process
+        // compiler must report the same thing as a result, not let the exception escape.
+        Path processorDir = root.resolve("processor");
+        Path processorSource = write(processorDir.resolve("Crash.java"), """
+                import java.util.Set;
+                import javax.annotation.processing.*;
+                import javax.lang.model.element.TypeElement;
+
+                @SupportedAnnotationTypes("*")
+                public class Crash extends AbstractProcessor {
+                    @Override
+                    public boolean process(Set<? extends TypeElement> annotations, RoundEnvironment round) {
+                        throw new IllegalStateException("processor exploded");
+                    }
+                }
+                """);
+        assertTrue(compile(List.of(processorSource), List.of(), processorDir, List.of()).succeeded());
+        Path source = write(root.resolve("src/hello/Hello.java"), HELLO);
+
+        CompileResult result = compile(List.of(source), List.of(), root.resolve("out"),
+                List.of("-processorpath", processorDir.toString(), "-processor", "Crash"));
+
+        assertFalse(result.succeeded());
+        assertTrue(result.compilerRan());
+        assertEquals(4, result.exitCode(), "javac's exit code for an abnormal stop");
+        assertTrue(result.output().contains("processor exploded"), result.output());
+    }
+
+    @Test
     void everyErrorIsReported() throws IOException {
         Path a = write(root.resolve("src/A.java"), "class A { int x = \"a\"; }");
         Path b = write(root.resolve("src/B.java"), "class B { int y = \"b\"; }");

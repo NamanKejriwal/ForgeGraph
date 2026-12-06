@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -23,8 +24,8 @@ import java.util.stream.Stream;
  */
 public final class ProjectGenerator {
 
-    static final int LAYERS = 5;
-    static final int CLASSES = 5;
+    private static final int LAYERS = 5;
+    private static final int CLASSES = 5;
     private static final int METHODS_PER_CLASS = 10;
 
     private static final String CODE_EDIT_MARKER = "// code-edit";
@@ -56,7 +57,6 @@ public final class ProjectGenerator {
         public List<Path> sourceFiles() throws IOException {
             try (Stream<Path> files = Files.walk(root)) {
                 return files.filter(f -> f.toString().endsWith(".java"))
-                        .filter(f -> !f.startsWith(root.resolve(".forgegraph")))
                         .sorted()
                         .toList();
             }
@@ -108,7 +108,7 @@ public final class ProjectGenerator {
         Files.writeString(file, Files.readString(file) + "// comment edit " + n + "\n");
     }
 
-    static String name(int i) {
+    private static String name(int i) {
         return String.format("t%03d", i);
     }
 
@@ -151,7 +151,7 @@ public final class ProjectGenerator {
         List<String> lines = new ArrayList<>();
         for (Map.Entry<String, List<String>> entry : dependencies.entrySet()) {
             String target = entry.getKey();
-            String deps = entry.getValue().stream().map(d -> "\"" + d + "\"").reduce((a, b) -> a + ", " + b).orElse("");
+            String deps = entry.getValue().stream().map(d -> "\"" + d + "\"").collect(Collectors.joining(", "));
             lines.add("    {\"name\": \"" + target + "\", \"sourceDirs\": [\"" + target + "/src\"], \"dependencies\": ["
                     + deps + "]}");
         }

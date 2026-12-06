@@ -40,6 +40,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
+import javax.tools.ToolProvider;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.condition.EnabledIf;
@@ -275,10 +276,10 @@ class InterruptAuditTest {
                     }
                 }
                 """);
-        Process javac = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "javac").toString(),
-                "-d", processorDir.toString(), processorSource.toString()).redirectErrorStream(true).start();
-        String javacOutput = new String(javac.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-        assertEquals(0, javac.waitFor(), javacOutput);
+        ByteArrayOutputStream javacOutput = new ByteArrayOutputStream();
+        int javacExit = ToolProvider.getSystemJavaCompiler()
+                .run(null, javacOutput, javacOutput, "-d", processorDir.toString(), processorSource.toString());
+        assertEquals(0, javacExit, javacOutput.toString(StandardCharsets.UTF_8));
 
         // The source changes, and the target now runs the hanging processor while it compiles.
         write(root.resolve("src/app/App.java"), "package app; public class App { public int two() { return 2; } }");

@@ -21,24 +21,25 @@ import java.util.stream.Stream;
  */
 public final class Benchmark {
 
-    static final int WARMUP_RUNS = 2;
-    static final int MEASURED_RUNS = 7;
+    private static final int WARMUP_RUNS = 2;
+    private static final int MEASURED_RUNS = 7;
 
     private static final String JAVA_BIN = Path.of(System.getProperty("java.home"), "bin").toString();
     private static final Path JAR = Path.of("target", "forgegraph.jar").toAbsolutePath();
 
-    /** One scenario: what to change before each run, and which targets must rebuild. */
+    /** What to change before each run. {@code editNumber} is new every run, so every edit is a real change. */
     private interface Setup {
-        void before(ProjectGenerator.Project project, int editNumber) throws IOException;
+        void before(int editNumber) throws IOException;
     }
 
+    /** One scenario: what to change before each run, and which targets must rebuild. */
     private record Scenario(String name, Setup setup, Set<String> expected) {
     }
 
     private record Row(String scenario, int size, Stats forgegraph, Stats baseline, int rebuilt, boolean correct) {
     }
 
-    record Stats(long median, long min, long max) {
+    private record Stats(long median, long min, long max) {
         static Stats of(List<Long> millis) {
             List<Long> sorted = millis.stream().sorted().toList();
             return new Stats(sorted.get(sorted.size() / 2), sorted.get(0), sorted.get(sorted.size() - 1));
@@ -92,13 +93,14 @@ public final class Benchmark {
         Set<String> all = project.dependencies().keySet();
         Set<String> downstreamOfCore = project.expectedRebuild(project.core());
         List<Scenario> scenarios = List.of(
-                new Scenario("clean build", (p, n) -> deleteTree(p.root().resolve(".forgegraph")), all),
-                new Scenario("no change", (p, n) -> { }, Set.of()),
+                new Scenario("clean build", n -> deleteTree(project.root().resolve(".forgegraph")), all),
+                new Scenario("no change", n -> { }, Set.of()),
                 new Scenario("code edit, top-layer target",
-                        (p, n) -> ProjectGenerator.editCode(p, p.leaf(), n), Set.of(project.leaf())),
-                new Scenario("code edit, t000", (p, n) -> ProjectGenerator.editCode(p, p.core(), n), downstreamOfCore),
+                        n -> ProjectGenerator.editCode(project, project.leaf(), n), Set.of(project.leaf())),
+                new Scenario("code edit, t000",
+                        n -> ProjectGenerator.editCode(project, project.core(), n), downstreamOfCore),
                 new Scenario("comment edit, t000",
-                        (p, n) -> ProjectGenerator.editComment(p, p.core(), n), downstreamOfCore));
+                        n -> ProjectGenerator.editComment(project, project.core(), n), downstreamOfCore));
 
         List<Row> rows = new ArrayList<>();
         for (Scenario scenario : scenarios) {
@@ -113,8 +115,8 @@ public final class Benchmark {
         boolean correct = true;
         List<Long> times = new ArrayList<>();
         for (int run = 1; run <= WARMUP_RUNS + MEASURED_RUNS; run++) {
-            scenario.setup().before(project, editNumber++);
-            Timed timed = time(project.root(), JAVA_BIN + "/java", "-jar", JAR.toString(), "run");
+            scenario.setup().before(editNumber++);
+            Timed timed = runForgeGraph(project.root());
             Set<String> rebuilt = BenchSupport.rebuiltTargets(timed.output());
             boolean ok = timed.exitCode() == 0 && rebuilt.equals(scenario.expected());
             if (!ok) {
@@ -123,12 +125,7 @@ public final class Benchmark {
                         + ", expected " + scenario.expected());
                 timed.output().forEach(line -> System.out.println("    " + line));
             }
-            boolean warmup = run <= WARMUP_RUNS;
-            if (!warmup) {
-                times.add(timed.millis());
-            }
-            csv.add(project.dependencies().size() + "," + scenario.name() + "," + (warmup ? "warmup" : run - WARMUP_RUNS)
-                    + "," + timed.millis() + "," + rebuilt.size() + "," + ok);
+            record(times, project.dependencies().size(), scenario.name(), run, timed.millis(), rebuilt.size() + "," + ok);
         }
 
         boolean sameAsClean = matchesCleanBuild(project, work);
@@ -153,14 +150,18 @@ public final class Benchmark {
             if (timed.exitCode() != 0) {
                 throw new IllegalStateException("Baseline javac failed:\n" + String.join("\n", timed.output()));
             }
-            boolean warmup = run <= WARMUP_RUNS;
-            if (!warmup) {
-                times.add(timed.millis());
-            }
-            csv.add(project.dependencies().size() + ",baseline javac," + (warmup ? "warmup" : run - WARMUP_RUNS) + ","
-                    + timed.millis() + ",,");
+            record(times, project.dependencies().size(), "baseline javac", run, timed.millis(), ",");
         }
         return Stats.of(times);
+    }
+
+    /** Keeps the time of a measured run (warm-up runs are only logged) and adds a row to the CSV. */
+    private void record(List<Long> times, int size, String name, int run, long millis, String rest) {
+        boolean warmup = run <= WARMUP_RUNS;
+        if (!warmup) {
+            times.add(millis);
+        }
+        csv.add(size + "," + name + "," + (warmup ? "warmup" : run - WARMUP_RUNS) + "," + millis + "," + rest);
     }
 
     /** Builds a fresh copy of the sources from scratch and compares its artifacts with the project's. */
@@ -169,12 +170,16 @@ public final class Benchmark {
         Path copy = work.resolve("clean-copy");
         deleteTree(copy);
         BenchSupport.copySources(project.root(), copy);
-        Timed timed = time(copy, JAVA_BIN + "/java", "-jar", JAR.toString(), "run");
+        Timed timed = runForgeGraph(copy);
         boolean same = timed.exitCode() == 0
                 && BenchSupport.sameTree(project.root().resolve(".forgegraph/artifacts"),
                         copy.resolve(".forgegraph/artifacts"));
         deleteTree(copy);
         return same;
+    }
+
+    private static Timed runForgeGraph(Path projectRoot) throws IOException, InterruptedException {
+        return time(projectRoot, JAVA_BIN + "/java", "-jar", JAR.toString(), "run");
     }
 
     private static Timed time(Path directory, String... command) throws IOException, InterruptedException {

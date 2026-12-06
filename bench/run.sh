@@ -10,7 +10,8 @@ fi
 OUT="$1"
 shift
 
-# Every timed run uses JDK 21: the runner, ForgeGraph itself, and the javac that ForgeGraph and the baseline call.
+# Every timed run uses JDK 21: the runner, ForgeGraph itself (which compiles with its own JVM's compiler),
+# and the javac command used as the baseline.
 export JAVA_HOME="${JAVA_HOME_21:-/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home}"
 export PATH="$JAVA_HOME/bin:$PATH"
 

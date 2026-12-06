@@ -6,15 +6,16 @@ import java.util.List;
  * What happened when a compiler was run. A failure is reported as a result, never as an exception, so the
  * caller always has the compiler's own words to show.
  *
- * @param exitCode {@code 0} for success; the compiler's exit code for a failed compile; {@link #NOT_RUN} if
- *                 the compiler could not be started at all
- * @param output   everything the compiler printed, standard output and standard error together, in the order
- *                 printed. If the compiler could not be started, this is the reason instead.
- * @param command  the command line that was run (or attempted), for diagnostics
+ * @param exitCode {@code 0} for success; for a failed compile, the exit code the {@code javac} command would have
+ *                 given; {@link #NOT_RUN} if there was no compiler to run
+ * @param output   the compiler's diagnostics, in the order it reported them. If there was no compiler to run,
+ *                 this is the reason instead.
+ * @param command  the equivalent {@code javac} command line: the options given to the compiler, then the sources.
+ *                 For diagnostics only; nothing is executed.
  */
 public record CompileResult(int exitCode, String output, List<String> command) {
 
-    /** Exit code used when the compiler process could not be started or waited for. */
+    /** Exit code used when there was no compiler to run (for example, ForgeGraph is running on a JRE). */
     public static final int NOT_RUN = -1;
 
     public CompileResult {

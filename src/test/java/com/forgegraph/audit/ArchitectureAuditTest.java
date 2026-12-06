@@ -150,12 +150,9 @@ class ArchitectureAuditTest {
     @Test
     void onlyTheCompilerWrapperUsesJavaxAndOnlyTheCompilerApi() throws Exception {
         assertEquals(Set.of("compile"), packagesReferencing("javax/"));
-        Pattern javaxPackage = Pattern.compile("javax/[a-z]+/");
         for (Path classFile : classFiles("compile")) {
-            Matcher matcher = javaxPackage.matcher(text(classFile));
-            while (matcher.find()) {
-                assertEquals("javax/tools/", matcher.group(), classFile + " uses a javax package other than javax.tools");
-            }
+            assertFalse(text(classFile).replace("javax/tools/", "").contains("javax/"),
+                    classFile + " uses a javax package other than javax.tools");
         }
     }
 

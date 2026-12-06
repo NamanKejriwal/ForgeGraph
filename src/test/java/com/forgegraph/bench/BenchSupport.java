@@ -10,13 +10,13 @@ import java.util.TreeSet;
 import java.util.stream.Stream;
 
 /** Small helpers shared by the benchmark and its correctness test. */
-public final class BenchSupport {
+final class BenchSupport {
 
     private BenchSupport() {
     }
 
     /** The target names on the "REBUILT" lines of a ForgeGraph run report. */
-    public static Set<String> rebuiltTargets(List<String> reportLines) {
+    static Set<String> rebuiltTargets(List<String> reportLines) {
         Set<String> rebuilt = new TreeSet<>();
         for (String line : reportLines) {
             if (line.startsWith("REBUILT ")) {
@@ -27,7 +27,7 @@ public final class BenchSupport {
     }
 
     /** True if both folders hold the same relative file paths with byte-for-byte equal contents. */
-    public static boolean sameTree(Path a, Path b) throws IOException {
+    static boolean sameTree(Path a, Path b) throws IOException {
         List<Path> filesA = relativeFiles(a);
         if (!filesA.equals(relativeFiles(b))) {
             return false;
@@ -41,7 +41,7 @@ public final class BenchSupport {
     }
 
     /** Copies a project's build.json and sources, but not its .forgegraph cache. */
-    public static void copySources(Path from, Path to) throws IOException {
+    static void copySources(Path from, Path to) throws IOException {
         try (Stream<Path> paths = Files.walk(from)) {
             for (Path path : paths.toList()) {
                 Path relative = from.relativize(path);

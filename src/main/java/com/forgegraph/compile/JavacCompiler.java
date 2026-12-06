@@ -35,8 +35,8 @@ import javax.tools.ToolProvider;
  *       the start of a compile.</li>
  *   <li><b>Output</b>: diagnostics are written in javac's usual format ({@code File.java:1: error: ...}) to a
  *       {@link StringWriter}, so a failed target shows the compiler's own words.</li>
- *   <li><b>Exit code</b>: 0 if the compile succeeded, 1 if it reported errors, 2 if javac rejected an option (the
- *       same codes the {@code javac} command uses).</li>
+ *   <li><b>Exit code</b>: 0 if the compile succeeded, 1 if it reported errors, 2 if javac rejected an option, 4 if
+ *       code the compiler ran (an annotation processor) threw (the same codes the {@code javac} command uses).</li>
  * </ul>
  *
  * <p><b>Threads.</b> The scheduler calls {@link #compile} from several worker threads at once. The {@code javax.tools}
@@ -76,11 +76,20 @@ public final class JavacCompiler implements TargetCompiler {
         StringWriter output = new StringWriter();
         try (StandardJavaFileManager fileManager = compiler.getStandardFileManager(null, null, null)) {
             Iterable<? extends JavaFileObject> sources = fileManager.getJavaFileObjectsFromPaths(request.sources());
-            boolean succeeded = compiler.getTask(output, fileManager, null, options, null, sources).call();
-            return new CompileResult(succeeded ? 0 : 1, output.toString(), command);
-        } catch (IllegalArgumentException e) {
-            // getTask rejects an unknown option up front; the javac command exits with 2 for the same mistake.
-            return new CompileResult(2, output + "error: " + e.getMessage() + "\n", command);
+            JavaCompiler.CompilationTask task;
+            try {
+                task = compiler.getTask(output, fileManager, null, options, null, sources);
+            } catch (IllegalArgumentException e) {
+                // getTask rejects an unknown option up front; the javac command exits with 2 for the same mistake.
+                return new CompileResult(2, output + "error: " + e.getMessage() + "\n", command);
+            }
+            try {
+                return new CompileResult(task.call() ? 0 : 1, output.toString(), command);
+            } catch (RuntimeException e) {
+                // call() throws if code run by the compiler, such as an annotation processor, throws. The javac
+                // command exits with 4 in that case, so this is a failed compile, not a crash of ForgeGraph.
+                return new CompileResult(4, output + "error: the compiler stopped: " + e.getMessage() + "\n", command);
+            }
         } catch (IOException e) {
             // Only closing the file manager throws this, after the compile has finished.
             throw new UncheckedIOException("Cannot close the compiler's file manager", e);

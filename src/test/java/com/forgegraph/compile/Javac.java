@@ -2,27 +2,20 @@ package com.forgegraph.compile;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import javax.tools.ToolProvider;
 
-/** Test helpers for the tests that run the real {@code javac}. */
+/** Test helpers for the tests that run the real Java compiler. */
 public final class Javac {
-
-    private static Boolean available;
 
     private Javac() {
     }
 
-    /** True if a working {@code javac} is on the PATH. Used with {@code @EnabledIf} so tests skip visibly instead of failing. */
-    public static synchronized boolean isAvailable() {
-        if (available == null) {
-            try {
-                Process process = new ProcessBuilder("javac", "-version").redirectErrorStream(true).start();
-                process.getInputStream().readAllBytes();
-                available = process.waitFor() == 0;
-            } catch (Exception e) {
-                available = false;
-            }
-        }
-        return available;
+    /**
+     * True if this JVM has a Java compiler, which is what ForgeGraph compiles with. Used with {@code @EnabledIf} so
+     * tests skip visibly instead of failing.
+     */
+    public static boolean isAvailable() {
+        return ToolProvider.getSystemJavaCompiler() != null;
     }
 
     /** Writes a file, creating parent directories, and returns its path. */
