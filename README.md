@@ -14,7 +14,7 @@ An incremental build engine for Java projects: given targets and the dependencie
 | Fingerprint | deterministic SHA-256 |
 | Scheduling | bounded, dependency-aware DAG execution |
 | Interface | command line, six commands |
-| Tests | 912 (0 failures, 0 errors, 0 skipped) |
+| Tests | 913 (0 failures, 0 errors, 0 skipped) |
 | Runtime dependency | Gson |
 | License | MIT |
 
@@ -388,7 +388,7 @@ sequenceDiagram
 - Workers do not wait on the scheduler or on each other. They may briefly contend on one lock in `TargetBuilder` that serializes the read-modify-write of `state.json`; it is held only around file I/O.
 - What gets built, and the outcome of each target, does not depend on scheduling order or thread count; tests run the same scenarios at different concurrency levels and compare.
 
-ForgeGraph makes no claim about speedup. Whether parallel execution helps depends on the shape of the graph and the machine, and no benchmarks exist for it.
+Whether parallel execution helps depends on the shape of the graph and the machine. Measured build times, with a plain `javac` baseline next to each one, are in [BENCHMARKS.md](BENCHMARKS.md).
 
 ---
 
@@ -466,7 +466,7 @@ A crash in the short window between removing the old artifact and renaming the n
 
 ## Testing
 
-`mvn clean package` runs **912 tests: 0 failures, 0 errors, 0 skipped** (verified on macOS, with Maven running on JDK 26 and the pom pinning `release 21`; because compiling is in-process, the tests that compile Java use that JDK 26 compiler). The suite includes:
+`mvn clean package` runs **913 tests: 0 failures, 0 errors, 0 skipped** (verified on macOS, with Maven running on JDK 26 and the pom pinning `release 21`; because compiling is in-process, the tests that compile Java use that JDK 26 compiler). The suite includes:
 
 - **Unit tests** for each package: graph algorithms, config validation, fingerprints, scanner, cache, state store, planner, scheduler, explainer, CLI.
 - **Integration and end-to-end tests** that drive `BuildEngine` and the CLI, including a test that launches the program in a separate JVM.
@@ -538,14 +538,14 @@ Over-declaring is safe in the other direction: an unnecessary dependency costs e
 - **No timeout on compiling, and a compile cannot be killed on its own.** The compiler runs inside the ForgeGraph JVM, so a compile that hangs (in an annotation processor, say) hangs the build. A separate `javac` process could have been killed by itself; an in-process compile can only be stopped by stopping ForgeGraph (Ctrl-C exits with code 130, and the compile stops with the process). It writes only into staging, which the next run clears.
 - **Compiles share ForgeGraph's memory.** Up to one compile per processor runs at the same time in one JVM heap. The JVM's default heap size is used; a very large target might need a larger `-Xmx` when starting ForgeGraph.
 - **State loading is not tuned for very large projects.** Loading `state.json` takes time that grows faster than linearly with the number of recorded targets, and it is read once per rebuilt target. This is not noticeable for ordinary project sizes and has not been benchmarked.
-- **No benchmark suite** is part of V1. See below.
+- **Benchmarks** are in [BENCHMARKS.md](BENCHMARKS.md): one machine, generated projects, plain `javac` as the baseline.
 
 Where this differs from `PROJECT_SPEC.md`:
 
 - The specification names the program `build`; the packaged program is `target/forgegraph.jar`.
 - The specification runs the system `javac` through `ProcessBuilder`. ForgeGraph now calls the JDK's compiler in-process through `javax.tools`, which removes one JVM start per rebuilt target (see `BENCHMARKS.md`).
 - An invalid or missing source directory aborts planning with exit code 2 instead of producing a `FAILED` target.
-- Benchmarking (specification section 12) is deferred to V2. No timing or speedup figures are produced or claimed.
+- Benchmarking (specification section 12) is done by a separate script, `bench/run.sh`, with the results in [BENCHMARKS.md](BENCHMARKS.md).
 - The specification mentions a `metadata/` directory under `.forgegraph/`. Only `state.json`, `artifacts/` and `staging/` exist.
 - Section 15 calls the explanation output `--explain`. It is the `explain <target>` subcommand of section 9.2, which is what is implemented; there is no such flag.
 
