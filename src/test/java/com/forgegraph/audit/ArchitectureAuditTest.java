@@ -143,8 +143,20 @@ class ArchitectureAuditTest {
     }
 
     @Test
-    void onlyTheCompilerWrapperStartsProcesses() throws Exception {
-        assertEquals(Set.of("compile"), packagesReferencing("java/lang/ProcessBuilder"));
+    void nothingStartsProcessesBecauseTheCompilerRunsInProcess() throws Exception {
+        assertEquals(Set.of(), packagesReferencing("java/lang/ProcessBuilder"));
+    }
+
+    @Test
+    void onlyTheCompilerWrapperUsesJavaxAndOnlyTheCompilerApi() throws Exception {
+        assertEquals(Set.of("compile"), packagesReferencing("javax/"));
+        Pattern javaxPackage = Pattern.compile("javax/[a-z]+/");
+        for (Path classFile : classFiles("compile")) {
+            Matcher matcher = javaxPackage.matcher(text(classFile));
+            while (matcher.find()) {
+                assertEquals("javax/tools/", matcher.group(), classFile + " uses a javax package other than javax.tools");
+            }
+        }
     }
 
     @Test
@@ -156,7 +168,8 @@ class ArchitectureAuditTest {
 
     @Test
     void nothingReachesTheNetworkADatabaseOrJvmInternals() throws Exception {
-        for (String marker : List.of("java/net/", "java/sql/", "javax/", "sun/", "jdk/internal", "java/lang/reflect/")) {
+        // javax/ is checked separately: the compiler wrapper may use javax.tools and nothing else.
+        for (String marker : List.of("java/net/", "java/sql/", "sun/", "jdk/internal", "java/lang/reflect/")) {
             assertEquals(Set.of(), packagesReferencing(marker), "'" + marker + "' must not be used anywhere");
         }
     }

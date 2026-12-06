@@ -91,32 +91,21 @@ class CompileModelTest {
         assertFalse(notRun.compilerRan());
     }
 
-    // ---- a compiler that cannot be started ----
+    // ---- no compiler available ----
 
     @Test
-    void missingCompilerExecutableIsAFailedResultNotAnException() throws Exception {
+    void noCompilerInThisRuntimeIsAFailedResultWithAClearMessageNotAnException() throws Exception {
         Path source = Javac.write(abs("src/A.java"), "class A {}");
         Path out = abs("out");
-        JavacCompiler compiler = new JavacCompiler("definitely-not-a-real-javac-executable");
+        // A JRE has no compiler: ToolProvider.getSystemJavaCompiler() returns null there.
+        JavacCompiler compiler = new JavacCompiler(() -> null);
 
         CompileResult result = compiler.compile(new CompileRequest(List.of(source), List.of(), out, List.of()));
 
         assertFalse(result.succeeded());
         assertFalse(result.compilerRan());
         assertEquals(CompileResult.NOT_RUN, result.exitCode());
-        assertTrue(result.output().contains("definitely-not-a-real-javac-executable"), result.output());
+        assertTrue(result.output().contains("needs a JDK, not a JRE"), result.output());
         assertFalse(Files.exists(out.resolve("A.class")));
-    }
-
-    @Test
-    void theArgumentFileIsDeletedEvenWhenTheCompilerCannotBeStarted() throws Exception {
-        Path source = Javac.write(abs("src/A.java"), "class A {}");
-
-        CompileResult result = new JavacCompiler("definitely-not-a-real-javac-executable")
-                .compile(new CompileRequest(List.of(source), List.of(), abs("out"), List.of()));
-
-        String argumentFile = result.command().get(result.command().size() - 1);
-        assertTrue(argumentFile.startsWith("@"), argumentFile);
-        assertFalse(Files.exists(Path.of(argumentFile.substring(1))), "temporary argument file must be cleaned up");
     }
 }

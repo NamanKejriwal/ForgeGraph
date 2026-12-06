@@ -27,7 +27,6 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.attribute.PosixFilePermissions;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
@@ -59,7 +58,7 @@ class InterruptAuditTest {
     @TempDir
     Path root;
 
-    /** Holds the stand-in compiler and its bookkeeping files; a separate directory so the project stays clean. */
+    /** Holds the hanging annotation processor and its bookkeeping files; a separate directory so the project stays clean. */
     @TempDir
     Path scratch;
 
@@ -243,48 +242,69 @@ class InterruptAuditTest {
         byte[] stateBefore = Files.readAllBytes(root.resolve(".forgegraph/state.json"));
         Map<String, String> artifactBefore = snapshot(root.resolve(".forgegraph/artifacts/app"));
 
-        // The source changes, and the "javac" that will be run announces itself and then hangs.
+        // How the test catches the build in the middle of a compile:
+        // the compiler runs inside the ForgeGraph JVM, so we cannot swap it for a fake program. Instead we give javac
+        // a tiny annotation processor (through the target's compiler flags). javac calls the processor while it is
+        // compiling; the processor creates a "ready" file and then sleeps. Once the test sees the file, it knows the
+        // build is stuck inside javac, and it sends SIGINT to the ForgeGraph JVM.
+        Path processorDir = Files.createDirectories(scratch.resolve("processor"));
+        Path readyFile = scratch.resolve("compile.ready");
+        Path processorSource = write(processorDir.resolve("Hang.java"), """
+                import java.nio.file.*;
+                import java.util.Set;
+                import javax.annotation.processing.*;
+                import javax.lang.model.SourceVersion;
+                import javax.lang.model.element.TypeElement;
+
+                @SupportedAnnotationTypes("*")
+                public class Hang extends AbstractProcessor {
+                    @Override
+                    public SourceVersion getSupportedSourceVersion() {
+                        return SourceVersion.latestSupported();
+                    }
+
+                    @Override
+                    public boolean process(Set<? extends TypeElement> annotations, RoundEnvironment round) {
+                        try {
+                            Files.createFile(Path.of(System.getenv("COMPILE_READY_FILE")));
+                            Thread.sleep(300_000);
+                        } catch (Exception e) {
+                            throw new RuntimeException(e);
+                        }
+                        return false;
+                    }
+                }
+                """);
+        Process javac = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "javac").toString(),
+                "-d", processorDir.toString(), processorSource.toString()).redirectErrorStream(true).start();
+        String javacOutput = new String(javac.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        assertEquals(0, javac.waitFor(), javacOutput);
+
+        // The source changes, and the target now runs the hanging processor while it compiles.
         write(root.resolve("src/app/App.java"), "package app; public class App { public int two() { return 2; } }");
-        Path bin = Files.createDirectories(scratch.resolve("bin"));
-        Path pidFile = bin.resolve("javac.pid");
-        Path readyFile = bin.resolve("javac.ready");
-        Path fakeJavac = bin.resolve("javac");
-        Path argsFile = bin.resolve("javac.args");
-        // The stand-in records the last argument it was given, which is "@<temporary file listing the sources>".
-        Files.writeString(fakeJavac, "#!/bin/sh\necho $$ > \"$FAKE_JAVAC_PID\"\nfor a in \"$@\"; do last=\"$a\"; done\n"
-                + "echo \"$last\" > \"$FAKE_JAVAC_ARGS\"\n: > \"$FAKE_JAVAC_READY\"\nexec sleep 300\n");
-        Files.setPosixFilePermissions(fakeJavac, PosixFilePermissions.fromString("rwxr-xr-x"));
+        write(root.resolve("build.json"), "{\"targets\": [{\"name\": \"app\", \"sourceDirs\": [\"src\"], \"compilerFlags\": "
+                + "[\"-processorpath\", \"" + processorDir + "\", \"-processor\", \"Hang\"]}]}");
 
         List<String> command = new ArrayList<>(List.of("perl", "-e", "$SIG{INT}='DEFAULT'; exec @ARGV",
                 Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                 "-cp", System.getProperty("java.class.path"), Main.class.getName(), "run"));
         ProcessBuilder builder = new ProcessBuilder(command).directory(root.toFile())
-                .redirectOutput(bin.resolve("out.txt").toFile()).redirectError(bin.resolve("err.txt").toFile());
-        builder.environment().put("PATH", bin + ":" + System.getenv("PATH"));
-        builder.environment().put("FAKE_JAVAC_PID", pidFile.toString());
-        builder.environment().put("FAKE_JAVAC_READY", readyFile.toString());
-        builder.environment().put("FAKE_JAVAC_ARGS", argsFile.toString());
-        Path sourceList = null;
+                .redirectOutput(scratch.resolve("out.txt").toFile()).redirectError(scratch.resolve("err.txt").toFile());
+        builder.environment().put("COMPILE_READY_FILE", readyFile.toString());
         Process process = builder.start();
         try {
             assertTrue(waitUntil(() -> Files.exists(readyFile)), "the build never reached the compiler");
-            String lastArgument = Files.readString(argsFile).trim();
-            assertTrue(lastArgument.startsWith("@"), "the sources are passed through an argument file: " + lastArgument);
-            sourceList = Path.of(lastArgument.substring(1));
-            assertTrue(Files.exists(sourceList), "while compiling, the temporary source list exists");
 
             new ProcessBuilder("kill", "-INT", Long.toString(process.pid())).start().waitFor();
 
             assertTrue(process.waitFor(WAIT_SECONDS, TimeUnit.SECONDS), "the build did not stop on SIGINT");
             assertEquals(130, process.exitValue(), "the conventional exit code for SIGINT");
         } finally {
-            process.destroyForcibly();
-            if (Files.exists(pidFile)) { // the stand-in compiler outlives the JVM that was interrupted: clean it up
-                new ProcessBuilder("kill", "-9", Files.readString(pidFile).trim()).start().waitFor();
-            }
+            process.destroyForcibly(); // the compile ran inside this process, so nothing else can outlive it
         }
 
-        assertFalse(Files.exists(sourceList), "an interrupted build must not leave its temporary source list behind");
+        // Back to the original configuration, without the hanging processor.
+        write(root.resolve("build.json"), "{\"targets\": [{\"name\": \"app\", \"sourceDirs\": [\"src\"]}]}");
         assertArrayEquals(stateBefore, Files.readAllBytes(root.resolve(".forgegraph/state.json")),
                 "metadata is written only for tasks that completed: an interrupted one must not change it");
         assertEquals(artifactBefore, snapshot(root.resolve(".forgegraph/artifacts/app")), "the old artifact is untouched");

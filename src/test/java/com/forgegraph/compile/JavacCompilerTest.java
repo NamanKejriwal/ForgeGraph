@@ -15,6 +15,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIf;
 import org.junit.jupiter.api.io.TempDir;
@@ -221,24 +226,10 @@ class JavacCompilerTest {
         assertEquals("-d", command.get(2));
         assertEquals(out.toString(), command.get(3));
         assertEquals("-cp", command.get(4));
-        assertTrue(command.get(command.size() - 1).startsWith("@"));
+        assertEquals(source.toString(), command.get(command.size() - 1), "the sources come last");
     }
 
-    // ---- the argument file ----
-
-    @Test
-    void sourcesArePassedThroughAnArgumentFileThatIsDeletedAfterwards() throws IOException {
-        Path good = write(root.resolve("src/hello/Hello.java"), HELLO);
-        Path bad = write(root.resolve("src2/Bad.java"), "class Bad { int x = \"s\"; }");
-
-        for (Path source : List.of(good, bad)) {
-            CompileResult result = compile(source, root.resolve("out-" + source.getFileName()));
-
-            String argumentFile = result.command().get(result.command().size() - 1);
-            assertTrue(argumentFile.startsWith("@"), argumentFile);
-            assertFalse(Files.exists(Path.of(argumentFile.substring(1))), "temporary file must be cleaned up");
-        }
-    }
+    // ---- source paths ----
 
     @Test
     void sourcePathsWithSpacesAreHandled() throws IOException {
@@ -294,13 +285,60 @@ class JavacCompilerTest {
     }
 
     @Test
-    void theCommandLineIsIdenticalForIdenticalRequestsExceptForTheTemporaryArgumentFile() throws IOException {
+    void theRecordedCommandIsIdenticalForIdenticalRequests() throws IOException {
         Path source = write(root.resolve("src/hello/Hello.java"), HELLO);
         Path out = root.resolve("out");
 
         List<String> first = compile(List.of(source), List.of(), out, List.of("-g")).command();
         List<String> second = compile(List.of(source), List.of(), out, List.of("-g")).command();
 
-        assertEquals(first.subList(0, first.size() - 1), second.subList(0, second.size() - 1));
+        assertEquals(first, second);
+    }
+
+    // ---- several compiles at the same time ----
+
+    @Test
+    void compilesRunningOnSeveralThreadsAtOnceKeepTheirOwnResultsAndDiagnostics() throws Exception {
+        int threads = 8;
+        List<Path> sources = new ArrayList<>();
+        for (int i = 0; i < threads; i++) {
+            // Even-numbered classes compile; odd-numbered ones have an error that names the class.
+            String body = i % 2 == 0 ? "" : "int broken" + i + " = \"not an int\";";
+            sources.add(write(root.resolve("src" + i + "/C" + i + ".java"), "class C" + i + " { " + body + " }"));
+        }
+
+        ExecutorService pool = Executors.newFixedThreadPool(threads);
+        CountDownLatch start = new CountDownLatch(1);
+        try {
+            List<Future<CompileResult>> futures = new ArrayList<>();
+            for (int i = 0; i < threads; i++) {
+                Path source = sources.get(i);
+                Path out = root.resolve("out" + i);
+                futures.add(pool.submit(() -> {
+                    start.await(); // all threads compile at the same moment
+                    return compile(List.of(source), List.of(), out, List.of());
+                }));
+            }
+            start.countDown();
+
+            for (int i = 0; i < threads; i++) {
+                CompileResult result = futures.get(i).get(60, TimeUnit.SECONDS);
+                if (i % 2 == 0) {
+                    assertTrue(result.succeeded(), result.output());
+                    assertTrue(Files.isRegularFile(root.resolve("out" + i + "/C" + i + ".class")));
+                } else {
+                    assertEquals(1, result.exitCode(), result.output());
+                    assertTrue(result.output().contains("C" + i + ".java:1: error:"), result.output());
+                }
+                for (int other = 1; other < threads; other += 2) {
+                    if (other != i) {
+                        assertFalse(result.output().contains("C" + other + ".java"),
+                                "diagnostics of another compile leaked in: " + result.output());
+                    }
+                }
+            }
+        } finally {
+            pool.shutdownNow();
+        }
     }
 }

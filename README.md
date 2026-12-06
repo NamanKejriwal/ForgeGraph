@@ -9,12 +9,12 @@ An incremental build engine for Java projects: given targets and the dependencie
 |---|---|
 | Language | Java 21 |
 | Build | Maven |
-| Compiler | system `javac` |
+| Compiler | the JDK's compiler, run in-process through `javax.tools` |
 | Cache | local, persistent (`.forgegraph/`) |
 | Fingerprint | deterministic SHA-256 |
 | Scheduling | bounded, dependency-aware DAG execution |
 | Interface | command line, six commands |
-| Tests | 908 (0 failures, 0 errors, 0 skipped) |
+| Tests | 912 (0 failures, 0 errors, 0 skipped) |
 | Runtime dependency | Gson |
 | License | MIT |
 
@@ -60,11 +60,11 @@ It does this with:
 - an **incremental planner** that turns fingerprints plus cache state into a BUILD/SKIP decision with a stated reason for every target
 - a **persistent local cache**: artifacts and a small JSON state file under `.forgegraph/`
 - a **dependency-aware scheduler** that runs independent targets on a bounded thread pool
-- the system **`javac`**, invoked through `ProcessBuilder`. ForgeGraph orchestrates compilation; it does not interpret Java.
+- the JDK's **Java compiler**, called inside the ForgeGraph JVM through `javax.tools` (no separate `javac` process per target). ForgeGraph orchestrates compilation; it does not interpret Java.
 
 ## Requirements and build
 
-- JDK 21 or newer, with `javac` on the `PATH` (ForgeGraph compiles your targets with it)
+- JDK 21 or newer to run ForgeGraph. A JRE is not enough, because it has no compiler. Your targets are compiled by the compiler of the JDK that runs ForgeGraph, not by whichever `javac` is on the `PATH`.
 - Maven, to build ForgeGraph itself
 
 ```bash
@@ -103,7 +103,7 @@ flowchart TD
 | Planner | `plan` | Pure function: `(graph, fingerprints, cache lookups) → BuildPlan`. No I/O. |
 | Scheduler | `exec` | Runs a task graph on a bounded pool. Knows nothing about `javac` or fingerprints. |
 | Target Builder | `engine` | Builds one target: stage, compile, verify, promote, record. |
-| `javac` | `compile` | The only place a process is started. |
+| `javac` | `compile` | The only place the compiler is called (`javax.tools`, in-process). |
 | Explain / CLI | `explain`, `cli` | Wording of results, argument parsing, exit codes. |
 
 `engine` wires the others together. Package dependencies are checked against a fixed table by a test that reads the compiled class files (`ArchitectureAuditTest`).
@@ -466,7 +466,7 @@ A crash in the short window between removing the old artifact and renaming the n
 
 ## Testing
 
-`mvn clean package` runs **908 tests: 0 failures, 0 errors, 0 skipped** (verified on macOS, with Maven running on JDK 26 and the pom pinning `release 21`; the tests that call `javac` used the JDK 21 `javac` on the `PATH`). The suite includes:
+`mvn clean package` runs **912 tests: 0 failures, 0 errors, 0 skipped** (verified on macOS, with Maven running on JDK 26 and the pom pinning `release 21`; because compiling is in-process, the tests that compile Java use that JDK 26 compiler). The suite includes:
 
 - **Unit tests** for each package: graph algorithms, config validation, fingerprints, scanner, cache, state store, planner, scheduler, explainer, CLI.
 - **Integration and end-to-end tests** that drive `BuildEngine` and the CLI, including a test that launches the program in a separate JVM.
@@ -474,10 +474,10 @@ A crash in the short window between removing the old artifact and renaming the n
 - **Concurrency tests** covering bounded parallelism, failure blocking, and that the thread count never changes what is built or what ends up on disk. Ordering and interruption are driven by latches and barriers rather than by timing; the two tests that prove independent targets really do overlap use a delay in a fake compiler, as `PROJECT_SPEC.md` section 11 asks for.
 - **Model-based testing:** randomized project scenarios (edits, deletions, failures, varying concurrency) checked against an independent model of what should happen.
 - **Property tests** for planner invariants.
-- **Architecture and purity tests** that read compiled bytecode: the package dependency table, which packages may start processes or use concurrency primitives, and that the planner does no I/O.
+- **Architecture and purity tests** that read compiled bytecode: the package dependency table, that no package starts processes, that only `compile` uses `javax.tools`, which packages use concurrency primitives, and that the planner does no I/O.
 - **Path-safety tests:** symbolic links planted at the state file's temporary path, in place of an artifact or staging directory, inside an artifact, and in place of `.forgegraph` itself; unsafe target names.
-- **Interrupt tests**, including a real `SIGINT` delivered to a JVM mid-compile (needs a POSIX system with `perl`; otherwise skipped).
-- **Regression tests** for each defect found during adversarial review: names differing by case, a symlinked state temp file, edits during compilation, cycle detection on a 100,000-target ring, duplicate JSON keys, and a leaked argument file on interrupt.
+- **Interrupt tests**, including a real `SIGINT` delivered to a JVM mid-compile. A tiny annotation processor holds the compile open so the signal arrives at a known moment (needs a POSIX system with `perl`; otherwise skipped).
+- **Regression tests** for each defect found during adversarial review: names differing by case, a symlinked state temp file, edits during compilation, cycle detection on a 100,000-target ring, and duplicate JSON keys.
 
 Mutation checking was done by hand during development: deliberately breaking behaviour (removing dependency gating, letting a dependent run after a failure, submitting a task twice, skipping executor shutdown, and others) and confirming a test fails. It is not automated in the build.
 
@@ -498,7 +498,7 @@ ForgeGraph intentionally does **not** provide:
 - package management or dependency download
 - multi-language builds
 - AST-based or bytecode-based dependency analysis
-- a custom compiler (it calls the system `javac`)
+- a custom compiler (it calls the JDK's own compiler)
 - AI or ML features
 - speculative execution
 - to be a replacement for Gradle, Bazel or Maven
@@ -535,14 +535,15 @@ Over-declaring is safe in the other direction: an unnecessary dependency costs e
 - **Artifact contents are not hashed.** A cache hit checks the fingerprint stamp, not the class files themselves, so hand-edited or damaged files inside an otherwise intact artifact directory are not detected. `clean` resets the cache.
 - **The JDK version and environment are not part of the fingerprint.** Upgrading the JDK does not invalidate the cache. Flags such as `--release` are part of the fingerprint because they are configured per target; the content of files that flags refer to is not.
 - **Logs are not persisted.** Compiler diagnostics are printed in the run report only, and are not stored as build metadata.
-- **No timeout on `javac`.** A compiler process that hangs will hang the build.
-- **Interrupting a build does not terminate an already running `javac`.** The ForgeGraph process exits with code 130 and cleans up its temporary files, but a compiler process that was already started may finish on its own. It writes only into staging, which the next run clears.
+- **No timeout on compiling, and a compile cannot be killed on its own.** The compiler runs inside the ForgeGraph JVM, so a compile that hangs (in an annotation processor, say) hangs the build. A separate `javac` process could have been killed by itself; an in-process compile can only be stopped by stopping ForgeGraph (Ctrl-C exits with code 130, and the compile stops with the process). It writes only into staging, which the next run clears.
+- **Compiles share ForgeGraph's memory.** Up to one compile per processor runs at the same time in one JVM heap. The JVM's default heap size is used; a very large target might need a larger `-Xmx` when starting ForgeGraph.
 - **State loading is not tuned for very large projects.** Loading `state.json` takes time that grows faster than linearly with the number of recorded targets, and it is read once per rebuilt target. This is not noticeable for ordinary project sizes and has not been benchmarked.
 - **No benchmark suite** is part of V1. See below.
 
 Where this differs from `PROJECT_SPEC.md`:
 
 - The specification names the program `build`; the packaged program is `target/forgegraph.jar`.
+- The specification runs the system `javac` through `ProcessBuilder`. ForgeGraph now calls the JDK's compiler in-process through `javax.tools`, which removes one JVM start per rebuilt target (see `BENCHMARKS.md`).
 - An invalid or missing source directory aborts planning with exit code 2 instead of producing a `FAILED` target.
 - Benchmarking (specification section 12) is deferred to V2. No timing or speedup figures are produced or claimed.
 - The specification mentions a `metadata/` directory under `.forgegraph/`. Only `state.json`, `artifacts/` and `staging/` exist.

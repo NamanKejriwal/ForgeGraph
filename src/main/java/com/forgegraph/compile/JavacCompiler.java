@@ -2,22 +2,27 @@ package com.forgegraph.compile;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
+import java.io.StringWriter;
+import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import javax.tools.JavaCompiler;
+import javax.tools.JavaFileObject;
+import javax.tools.StandardJavaFileManager;
+import javax.tools.ToolProvider;
 
 /**
- * Runs the system {@code javac} through {@link ProcessBuilder}. ForgeGraph only orchestrates: it hands the
- * compiler the sources, the classpath, the output directory and the configured flags, and does not interpret
- * Java in any way.
+ * Runs the JDK's Java compiler inside the ForgeGraph JVM, through the {@code javax.tools} API. ForgeGraph only
+ * orchestrates: it hands the compiler the sources, the classpath, the output directory and the configured flags,
+ * and does not interpret Java in any way.
  *
- * <p>The command is
+ * <p>The options are the same as a {@code javac} command line would get:
  *
  * <pre>
- * javac &lt;configured flags&gt; -d &lt;outputDir&gt; -cp &lt;classpath&gt; @&lt;file listing the sources&gt;
+ * &lt;configured flags&gt; -d &lt;outputDir&gt; -cp &lt;classpath&gt;   (and the sources as file objects)
  * </pre>
  *
  * <ul>
@@ -26,64 +31,77 @@ import java.util.stream.Collectors;
  *       staging directory nor replace the dependency classpath.</li>
  *   <li><b>{@code -cp} is always given.</b> Without it javac silently searches the current directory and the
  *       {@code CLASSPATH} environment variable, so a build could depend on files ForgeGraph knows nothing about.
- *       (An empty {@code -cp ""} has the same problem.) A target with no dependencies therefore gets its own
- *       output directory as the classpath, which is empty at the start of a compile.</li>
- *   <li><b>Sources go through an argument file</b> ({@code @file}, which javac supports for this purpose), so the
- *       number of source files cannot exceed the operating system's command-line limit. Paths are quoted and
- *       escaped. The file is deleted afterwards, and also if the JVM is interrupted while compiling.</li>
- *   <li><b>Output</b> is standard output and standard error merged, read to the end before waiting for the
- *       process, so a chatty compiler can never block on a full pipe.</li>
+ *       A target with no dependencies therefore gets its own output directory as the classpath, which is empty at
+ *       the start of a compile.</li>
+ *   <li><b>Output</b>: diagnostics are written in javac's usual format ({@code File.java:1: error: ...}) to a
+ *       {@link StringWriter}, so a failed target shows the compiler's own words.</li>
+ *   <li><b>Exit code</b>: 0 if the compile succeeded, 1 if it reported errors, 2 if javac rejected an option (the
+ *       same codes the {@code javac} command uses).</li>
  * </ul>
+ *
+ * <p><b>Threads.</b> The scheduler calls {@link #compile} from several worker threads at once. The {@code javax.tools}
+ * documentation does not promise that a compiler or a file manager may be used by several threads at the same time
+ * (a {@code JavaFileManager} "is not required to support multi-threaded access"). So nothing is shared: every call
+ * asks {@link ToolProvider#getSystemJavaCompiler()} for the compiler, creates its own file manager and closes it
+ * when done. On JDK 21 each {@code getSystemJavaCompiler()} call returns a new compiler object (checked, though the
+ * documentation does not say so); either way, each compile gets its own task and its own file manager.
+ *
+ * <p>Compiling in-process means compiles share the ForgeGraph JVM's memory, and a compile cannot be killed on its
+ * own the way a separate {@code javac} process could.
  */
 public final class JavacCompiler implements TargetCompiler {
 
-    private final String javac;
+    private final Supplier<JavaCompiler> compilerSource;
 
-    /** Uses the {@code javac} found on the {@code PATH}. */
     public JavacCompiler() {
-        this("javac");
+        this(ToolProvider::getSystemJavaCompiler);
     }
 
-    /** @param javacExecutable the name or path of the compiler executable to run */
-    public JavacCompiler(String javacExecutable) {
-        this.javac = javacExecutable;
+    /** For tests: where the compiler comes from. A supplier that returns {@code null} acts like a JRE. */
+    JavacCompiler(Supplier<JavaCompiler> compilerSource) {
+        this.compilerSource = compilerSource;
     }
 
     @Override
     public CompileResult compile(CompileRequest request) {
-        Path argumentFile = null;
-        List<String> command = new ArrayList<>();
-        try {
-            argumentFile = Files.createTempFile("forgegraph-sources-", ".args");
-            // The finally below removes it, but a build interrupted mid-compile (Ctrl-C, SIGTERM) never reaches it.
-            // The JVM's shutdown hooks do run then, and this makes them remove the file too.
-            argumentFile.toFile().deleteOnExit();
-            Files.write(argumentFile, sourceLines(request.sources()), StandardCharsets.UTF_8);
-            command = commandFor(request, argumentFile);
+        List<String> options = optionsFor(request);
+        List<String> command = commandFor(request, options);
 
-            Process process = new ProcessBuilder(command).redirectErrorStream(true).start();
-            process.getOutputStream().close(); // javac reads nothing from standard input
-            String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-            return new CompileResult(process.waitFor(), output, command);
+        JavaCompiler compiler = compilerSource.get();
+        if (compiler == null) {
+            return new CompileResult(CompileResult.NOT_RUN,
+                    "No Java compiler in this Java runtime: ForgeGraph needs a JDK, not a JRE", command);
+        }
+
+        StringWriter output = new StringWriter();
+        try (StandardJavaFileManager fileManager = compiler.getStandardFileManager(null, null, null)) {
+            Iterable<? extends JavaFileObject> sources = fileManager.getJavaFileObjectsFromPaths(request.sources());
+            boolean succeeded = compiler.getTask(output, fileManager, null, options, null, sources).call();
+            return new CompileResult(succeeded ? 0 : 1, output.toString(), command);
+        } catch (IllegalArgumentException e) {
+            // getTask rejects an unknown option up front; the javac command exits with 2 for the same mistake.
+            return new CompileResult(2, output + "error: " + e.getMessage() + "\n", command);
         } catch (IOException e) {
-            return new CompileResult(CompileResult.NOT_RUN, "Could not run '" + javac + "': " + e.getMessage(), command);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            return new CompileResult(CompileResult.NOT_RUN, "Interrupted while running '" + javac + "'", command);
-        } finally {
-            deleteQuietly(argumentFile);
+            // Only closing the file manager throws this, after the compile has finished.
+            throw new UncheckedIOException("Cannot close the compiler's file manager", e);
         }
     }
 
-    private List<String> commandFor(CompileRequest request, Path argumentFile) {
+    private static List<String> optionsFor(CompileRequest request) {
+        List<String> options = new ArrayList<>(request.compilerFlags());
+        options.add("-d");
+        options.add(request.outputDir().toString());
+        options.add("-cp");
+        options.add(classpathOf(request));
+        return options;
+    }
+
+    /** What the equivalent javac command line would be. Only for diagnostics and tests; nothing is executed. */
+    private static List<String> commandFor(CompileRequest request, List<String> options) {
         List<String> command = new ArrayList<>();
-        command.add(javac);
-        command.addAll(request.compilerFlags());
-        command.add("-d");
-        command.add(request.outputDir().toString());
-        command.add("-cp");
-        command.add(classpathOf(request));
-        command.add("@" + argumentFile);
+        command.add("javac");
+        command.addAll(options);
+        request.sources().forEach(source -> command.add(source.toString()));
         return command;
     }
 
@@ -92,22 +110,5 @@ public final class JavacCompiler implements TargetCompiler {
             return request.outputDir().toString();
         }
         return request.classpath().stream().map(Path::toString).collect(Collectors.joining(File.pathSeparator));
-    }
-
-    /** One quoted source path per line; inside quotes javac's argument files treat {@code \} and {@code "} specially. */
-    private static List<String> sourceLines(List<Path> sources) {
-        return sources.stream()
-                .map(path -> "\"" + path.toString().replace("\\", "\\\\").replace("\"", "\\\"") + "\"")
-                .toList();
-    }
-
-    private static void deleteQuietly(Path file) {
-        if (file != null) {
-            try {
-                Files.deleteIfExists(file);
-            } catch (IOException ignored) {
-                // A leftover temporary file is harmless and lives in the system temp directory.
-            }
-        }
     }
 }
