@@ -21,32 +21,36 @@ import java.util.stream.Stream;
  */
 public final class Benchmark {
 
-    private static final int WARMUP_RUNS = 2;
-    private static final int MEASURED_RUNS = 7;
+    static final int WARMUP_RUNS = 2;
+    static final int MEASURED_RUNS = 7;
+
+    /** Settings shared by the sweep and the day of coding. The seed makes the random picks repeatable. */
+    static final int MODULES = 100;
+    static final long SEED = 42;
 
     private static final String JAVA_BIN = Path.of(System.getProperty("java.home"), "bin").toString();
     private static final Path JAR = Path.of("target", "forgegraph.jar").toAbsolutePath();
 
     /** What to change before each run. {@code editNumber} is new every run, so every edit is a real change. */
-    private interface Setup {
+    interface Setup {
         void before(int editNumber) throws IOException;
     }
 
     /** One scenario: what to change before each run, and which targets must rebuild. */
-    private record Scenario(String name, Setup setup, Set<String> expected) {
+    record Scenario(String name, Setup setup, Set<String> expected) {
     }
 
-    private record Row(String scenario, int size, Stats forgegraph, Stats baseline, int rebuilt, boolean correct) {
+    record Row(String scenario, int size, Stats forgegraph, Stats baseline, int rebuilt, boolean correct) {
     }
 
-    private record Stats(long median, long min, long max) {
+    record Stats(long median, long min, long max) {
         static Stats of(List<Long> millis) {
             List<Long> sorted = millis.stream().sorted().toList();
             return new Stats(sorted.get(sorted.size() / 2), sorted.get(0), sorted.get(sorted.size() - 1));
         }
     }
 
-    private record Timed(long millis, int exitCode, List<String> output) {
+    record Timed(long millis, int exitCode, List<String> output) {
     }
 
     private final List<String> csv = new ArrayList<>(List.of("size,scenario,run,millis,rebuilt,correct"));
@@ -57,10 +61,7 @@ public final class Benchmark {
             System.err.println("Usage: Benchmark <outDir> <size> [size...]");
             System.exit(2);
         }
-        if (!Files.isRegularFile(JAR)) {
-            System.err.println("Missing " + JAR + "; run 'mvn package' first");
-            System.exit(2);
-        }
+        requireJar();
         Path outDir = Path.of(args[0]);
         List<Row> rows = new ArrayList<>();
         Benchmark benchmark = new Benchmark();
@@ -79,6 +80,14 @@ public final class Benchmark {
         if (rows.stream().anyMatch(row -> !row.correct())) {
             System.out.println("At least one scenario was WRONG.");
             System.exit(1);
+        }
+    }
+
+    /** Stops the program if the jar to time has not been built. */
+    static void requireJar() {
+        if (!Files.isRegularFile(JAR)) {
+            System.err.println("Missing " + JAR + "; run 'mvn package' first");
+            System.exit(2);
         }
     }
 
@@ -110,7 +119,7 @@ public final class Benchmark {
         return rows;
     }
 
-    private Row runScenario(ProjectGenerator.Project project, Path work, Scenario scenario, Stats baseline)
+    Row runScenario(ProjectGenerator.Project project, Path work, Scenario scenario, Stats baseline)
             throws IOException, InterruptedException {
         boolean correct = true;
         List<Long> times = new ArrayList<>();
@@ -139,20 +148,26 @@ public final class Benchmark {
     }
 
     /** One javac call over every source file: what you would do without a build tool. */
-    private Stats baseline(ProjectGenerator.Project project, Path work) throws IOException, InterruptedException {
-        Path argFile = work.resolve("all-sources.txt");
-        Files.write(argFile, project.sourceFiles().stream().map(Path::toString).toList());
-        Path out = work.resolve("baseline-out");
+    Stats baseline(ProjectGenerator.Project project, Path work) throws IOException, InterruptedException {
         List<Long> times = new ArrayList<>();
         for (int run = 1; run <= WARMUP_RUNS + MEASURED_RUNS; run++) {
-            deleteTree(out);
-            Timed timed = time(work, JAVA_BIN + "/javac", "-d", out.toString(), "@" + argFile);
-            if (timed.exitCode() != 0) {
-                throw new IllegalStateException("Baseline javac failed:\n" + String.join("\n", timed.output()));
-            }
+            Timed timed = javacAll(project, work);
             record(times, project.dependencies().size(), "baseline javac", run, timed.millis(), ",");
         }
         return Stats.of(times);
+    }
+
+    /** One plain javac call over every source file of the project, into a fresh output folder under {@code work}. */
+    static Timed javacAll(ProjectGenerator.Project project, Path work) throws IOException, InterruptedException {
+        Path argFile = work.resolve("all-sources.txt");
+        Files.write(argFile, project.sourceFiles().stream().map(Path::toString).toList());
+        Path out = work.resolve("baseline-out");
+        deleteTree(out);
+        Timed timed = time(work, JAVA_BIN + "/javac", "-d", out.toString(), "@" + argFile);
+        if (timed.exitCode() != 0) {
+            throw new IllegalStateException("Baseline javac failed:\n" + String.join("\n", timed.output()));
+        }
+        return timed;
     }
 
     /** Keeps the time of a measured run (warm-up runs are only logged) and adds a row to the CSV. */
@@ -165,7 +180,7 @@ public final class Benchmark {
     }
 
     /** Builds a fresh copy of the sources from scratch and compares its artifacts with the project's. */
-    private static boolean matchesCleanBuild(ProjectGenerator.Project project, Path work)
+    static boolean matchesCleanBuild(ProjectGenerator.Project project, Path work)
             throws IOException, InterruptedException {
         Path copy = work.resolve("clean-copy");
         deleteTree(copy);
@@ -178,7 +193,15 @@ public final class Benchmark {
         return same;
     }
 
-    private static Timed runForgeGraph(Path projectRoot) throws IOException, InterruptedException {
+    /** Builds the project once, not timed, so that a run starts from an up-to-date project. */
+    static void initialBuild(Path projectRoot) throws IOException, InterruptedException {
+        Timed first = runForgeGraph(projectRoot);
+        if (first.exitCode() != 0) {
+            throw new IllegalStateException("The first build failed:\n" + String.join("\n", first.output()));
+        }
+    }
+
+    static Timed runForgeGraph(Path projectRoot) throws IOException, InterruptedException {
         return time(projectRoot, JAVA_BIN + "/java", "-jar", JAR.toString(), "run");
     }
 
@@ -204,7 +227,7 @@ public final class Benchmark {
         return md.toString();
     }
 
-    private static void deleteTree(Path path) throws IOException {
+    static void deleteTree(Path path) throws IOException {
         if (!Files.exists(path)) {
             return;
         }

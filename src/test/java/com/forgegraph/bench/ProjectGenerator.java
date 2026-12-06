@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -24,7 +25,7 @@ import java.util.stream.Stream;
  */
 final class ProjectGenerator {
 
-    private static final int LAYERS = 5;
+    static final int LAYERS = 5;
     private static final int CLASSES = 5;
     private static final int METHODS_PER_CLASS = 10;
 
@@ -51,6 +52,21 @@ final class ProjectGenerator {
                 }
             }
             return result;
+        }
+
+        /** Every changed target plus everything downstream of any of them. */
+        Set<String> expectedRebuild(Collection<String> changed) {
+            Set<String> result = new TreeSet<>();
+            for (String target : changed) {
+                result.addAll(expectedRebuild(target));
+            }
+            return result;
+        }
+
+        /** The targets of one layer (0 is the bottom, the one everything else sits on), in generation order. */
+        List<String> layer(int layer) {
+            int width = dependencies.size() / LAYERS;
+            return new ArrayList<>(dependencies.keySet()).subList(layer * width, (layer + 1) * width);
         }
 
         /** Every .java file in the project, sorted. */
