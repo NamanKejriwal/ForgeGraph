@@ -1,0 +1,163 @@
+size,scenario,run,millis,rebuilt,correct
+10,baseline javac,warmup,411,,
+10,baseline javac,warmup,398,,
+10,baseline javac,1,409,,
+10,baseline javac,2,374,,
+10,baseline javac,3,363,,
+10,baseline javac,4,412,,
+10,baseline javac,5,382,,
+10,baseline javac,6,412,,
+10,baseline javac,7,390,,
+10,clean build,warmup,2423,10,true
+10,clean build,warmup,1675,10,true
+10,clean build,1,1723,10,true
+10,clean build,2,2052,10,true
+10,clean build,3,1772,10,true
+10,clean build,4,1909,10,true
+10,clean build,5,1934,10,true
+10,clean build,6,1895,10,true
+10,clean build,7,1738,10,true
+10,no change,warmup,117,0,true
+10,no change,warmup,107,0,true
+10,no change,1,107,0,true
+10,no change,2,114,0,true
+10,no change,3,108,0,true
+10,no change,4,116,0,true
+10,no change,5,115,0,true
+10,no change,6,118,0,true
+10,no change,7,126,0,true
+10,code edit, top-layer target,warmup,379,1,true
+10,code edit, top-layer target,warmup,389,1,true
+10,code edit, top-layer target,1,496,1,true
+10,code edit, top-layer target,2,516,1,true
+10,code edit, top-layer target,3,499,1,true
+10,code edit, top-layer target,4,387,1,true
+10,code edit, top-layer target,5,382,1,true
+10,code edit, top-layer target,6,378,1,true
+10,code edit, top-layer target,7,363,1,true
+10,code edit, t000,warmup,1578,9,true
+10,code edit, t000,warmup,1548,9,true
+10,code edit, t000,1,1499,9,true
+10,code edit, t000,2,1499,9,true
+10,code edit, t000,3,1515,9,true
+10,code edit, t000,4,1696,9,true
+10,code edit, t000,5,1776,9,true
+10,code edit, t000,6,1762,9,true
+10,code edit, t000,7,1667,9,true
+10,comment edit, t000,warmup,1592,9,true
+10,comment edit, t000,warmup,1651,9,true
+10,comment edit, t000,1,1505,9,true
+10,comment edit, t000,2,1509,9,true
+10,comment edit, t000,3,1498,9,true
+10,comment edit, t000,4,1522,9,true
+10,comment edit, t000,5,1768,9,true
+10,comment edit, t000,6,1513,9,true
+10,comment edit, t000,7,1535,9,true
+50,baseline javac,warmup,536,,
+50,baseline javac,warmup,529,,
+50,baseline javac,1,540,,
+50,baseline javac,2,524,,
+50,baseline javac,3,540,,
+50,baseline javac,4,531,,
+50,baseline javac,5,534,,
+50,baseline javac,6,541,,
+50,baseline javac,7,529,,
+50,clean build,warmup,5651,50,true
+50,clean build,warmup,6079,50,true
+50,clean build,1,6754,50,true
+50,clean build,2,6452,50,true
+50,clean build,3,8135,50,true
+50,clean build,4,8640,50,true
+50,clean build,5,8065,50,true
+50,clean build,6,8391,50,true
+50,clean build,7,8507,50,true
+50,no change,warmup,191,0,true
+50,no change,warmup,186,0,true
+50,no change,1,168,0,true
+50,no change,2,175,0,true
+50,no change,3,161,0,true
+50,no change,4,155,0,true
+50,no change,5,157,0,true
+50,no change,6,159,0,true
+50,no change,7,167,0,true
+50,code edit, top-layer target,warmup,705,1,true
+50,code edit, top-layer target,warmup,691,1,true
+50,code edit, top-layer target,1,549,1,true
+50,code edit, top-layer target,2,529,1,true
+50,code edit, top-layer target,3,543,1,true
+50,code edit, top-layer target,4,663,1,true
+50,code edit, top-layer target,5,533,1,true
+50,code edit, top-layer target,6,527,1,true
+50,code edit, top-layer target,7,531,1,true
+50,code edit, t000,warmup,2762,15,true
+50,code edit, t000,warmup,2640,15,true
+50,code edit, t000,1,2622,15,true
+50,code edit, t000,2,2656,15,true
+50,code edit, t000,3,2538,15,true
+50,code edit, t000,4,2650,15,true
+50,code edit, t000,5,2644,15,true
+50,code edit, t000,6,2642,15,true
+50,code edit, t000,7,2582,15,true
+50,comment edit, t000,warmup,2978,15,true
+50,comment edit, t000,warmup,2913,15,true
+50,comment edit, t000,1,3076,15,true
+50,comment edit, t000,2,2844,15,true
+50,comment edit, t000,3,2865,15,true
+50,comment edit, t000,4,2852,15,true
+50,comment edit, t000,5,3186,15,true
+50,comment edit, t000,6,3122,15,true
+50,comment edit, t000,7,2988,15,true
+200,baseline javac,warmup,1305,,
+200,baseline javac,warmup,1399,,
+200,baseline javac,1,1221,,
+200,baseline javac,2,1224,,
+200,baseline javac,3,1226,,
+200,baseline javac,4,1224,,
+200,baseline javac,5,1221,,
+200,baseline javac,6,1227,,
+200,baseline javac,7,1233,,
+200,clean build,warmup,28609,200,true
+200,clean build,warmup,28095,200,true
+200,clean build,1,27555,200,true
+200,clean build,2,31885,200,true
+200,clean build,3,32958,200,true
+200,clean build,4,31077,200,true
+200,clean build,5,32685,200,true
+200,clean build,6,33316,200,true
+200,clean build,7,35036,200,true
+200,no change,warmup,346,0,true
+200,no change,warmup,297,0,true
+200,no change,1,276,0,true
+200,no change,2,274,0,true
+200,no change,3,269,0,true
+200,no change,4,254,0,true
+200,no change,5,248,0,true
+200,no change,6,268,0,true
+200,no change,7,299,0,true
+200,code edit, top-layer target,warmup,714,1,true
+200,code edit, top-layer target,warmup,816,1,true
+200,code edit, top-layer target,1,612,1,true
+200,code edit, top-layer target,2,627,1,true
+200,code edit, top-layer target,3,649,1,true
+200,code edit, top-layer target,4,854,1,true
+200,code edit, top-layer target,5,707,1,true
+200,code edit, top-layer target,6,661,1,true
+200,code edit, top-layer target,7,637,1,true
+200,code edit, t000,warmup,3117,15,true
+200,code edit, t000,warmup,2876,15,true
+200,code edit, t000,1,3027,15,true
+200,code edit, t000,2,2941,15,true
+200,code edit, t000,3,2846,15,true
+200,code edit, t000,4,2893,15,true
+200,code edit, t000,5,2885,15,true
+200,code edit, t000,6,2755,15,true
+200,code edit, t000,7,2802,15,true
+200,comment edit, t000,warmup,3068,15,true
+200,comment edit, t000,warmup,3107,15,true
+200,comment edit, t000,1,3190,15,true
+200,comment edit, t000,2,3023,15,true
+200,comment edit, t000,3,2938,15,true
+200,comment edit, t000,4,3062,15,true
+200,comment edit, t000,5,2994,15,true
+200,comment edit, t000,6,3260,15,true
+200,comment edit, t000,7,5396,15,true

@@ -1,0 +1,52 @@
+== Machine
+CPU:   Apple M2, 8 cores
+RAM:   16 GB
+OS:    macOS 27.2.1
+java:  /opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home/bin/java
+       openjdk version "21.0.11" 2026-04-21
+       OpenJDK Runtime Environment Homebrew (build 21.0.11)
+       OpenJDK 64-Bit Server VM Homebrew (build 21.0.11, mixed mode, sharing)
+javac: /opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home/bin/javac (javac 21.0.11)
+Date:  2026-12-07 01:38
+
+== 10 targets, 50 source files, in /var/folders/h5/j0n3yc_d6dj82flb5559rzw80000gn/T/forgegraph-bench-10605024409690127453
+baseline javac: Stats[median=390, min=363, max=412]
+clean build: Stats[median=1895, min=1723, max=2052]
+no change: Stats[median=115, min=107, max=126]
+code edit, top-layer target: Stats[median=387, min=363, max=516]
+code edit, t000: Stats[median=1667, min=1499, max=1776]
+comment edit, t000: Stats[median=1513, min=1498, max=1768]
+== 50 targets, 250 source files, in /var/folders/h5/j0n3yc_d6dj82flb5559rzw80000gn/T/forgegraph-bench-6666739635497697274
+baseline javac: Stats[median=534, min=524, max=541]
+clean build: Stats[median=8135, min=6452, max=8640]
+no change: Stats[median=161, min=155, max=175]
+code edit, top-layer target: Stats[median=533, min=527, max=663]
+code edit, t000: Stats[median=2642, min=2538, max=2656]
+comment edit, t000: Stats[median=2988, min=2844, max=3186]
+== 200 targets, 1000 source files, in /var/folders/h5/j0n3yc_d6dj82flb5559rzw80000gn/T/forgegraph-bench-2580381358043814241
+baseline javac: Stats[median=1224, min=1221, max=1233]
+clean build: Stats[median=32685, min=27555, max=35036]
+no change: Stats[median=269, min=248, max=299]
+code edit, top-layer target: Stats[median=649, min=612, max=854]
+code edit, t000: Stats[median=2885, min=2755, max=3027]
+comment edit, t000: Stats[median=3062, min=2938, max=5396]
+
+| Scenario | Targets | ForgeGraph median (min–max) ms | Plain javac median ms | Targets rebuilt | Rebuilt % | Correct |
+|---|---:|---:|---:|---:|---:|---|
+| clean build | 10 | 1895 (1723–2052) | 390 | 10 | 100% | yes |
+| no change | 10 | 115 (107–126) | 390 | 0 | 0% | yes |
+| code edit, top-layer target | 10 | 387 (363–516) | 390 | 1 | 10% | yes |
+| code edit, t000 | 10 | 1667 (1499–1776) | 390 | 9 | 90% | yes |
+| comment edit, t000 | 10 | 1513 (1498–1768) | 390 | 9 | 90% | yes |
+| clean build | 50 | 8135 (6452–8640) | 534 | 50 | 100% | yes |
+| no change | 50 | 161 (155–175) | 534 | 0 | 0% | yes |
+| code edit, top-layer target | 50 | 533 (527–663) | 534 | 1 | 2% | yes |
+| code edit, t000 | 50 | 2642 (2538–2656) | 534 | 15 | 30% | yes |
+| comment edit, t000 | 50 | 2988 (2844–3186) | 534 | 15 | 30% | yes |
+| clean build | 200 | 32685 (27555–35036) | 1224 | 200 | 100% | yes |
+| no change | 200 | 269 (248–299) | 1224 | 0 | 0% | yes |
+| code edit, top-layer target | 200 | 649 (612–854) | 1224 | 1 | 1% | yes |
+| code edit, t000 | 200 | 2885 (2755–3027) | 1224 | 15 | 8% | yes |
+| comment edit, t000 | 200 | 3062 (2938–5396) | 1224 | 15 | 8% | yes |
+
+Wrote bench/results/before/results.md and bench/results/before/raw.csv
