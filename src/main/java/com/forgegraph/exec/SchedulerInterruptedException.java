@@ -14,7 +14,7 @@ public final class SchedulerInterruptedException extends RuntimeException {
         this.partialReport = partialReport;
     }
 
-    /** What had been decided when the interruption arrived. Tasks still in flight are reported as BLOCKED. */
+    /** What had been decided when the interruption arrived. Tasks that had not finished are left out. */
     public ExecutionReport partialReport() {
         return partialReport;
     }

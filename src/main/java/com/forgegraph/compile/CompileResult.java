@@ -26,7 +26,7 @@ public record CompileResult(int exitCode, String output, List<String> command) {
         return exitCode == 0;
     }
 
-    /** True if the compiler ran and rejected the sources, as opposed to never running. */
+    /** True if the compiler ran, whether or not it accepted the sources; false if there was no compiler to run. */
     public boolean compilerRan() {
         return exitCode != NOT_RUN;
     }

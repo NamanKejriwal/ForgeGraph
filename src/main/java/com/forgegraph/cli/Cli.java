@@ -9,7 +9,6 @@ import com.forgegraph.engine.RunResult;
 import com.forgegraph.exec.SchedulerInterruptedException;
 import com.forgegraph.explain.Explainer;
 import com.forgegraph.graph.GraphException;
-import com.forgegraph.scan.ScanException;
 import java.io.PrintStream;
 import java.io.UncheckedIOException;
 import java.util.List;
@@ -81,7 +80,7 @@ public final class Cli {
             error(e.getMessage());
             err.print(USAGE);
             return EXIT_INVALID;
-        } catch (ConfigException | GraphException | ScanException | PlanningException e) {
+        } catch (ConfigException | GraphException | PlanningException e) {
             error(e.getMessage());
             return EXIT_INVALID;
         } catch (SchedulerInterruptedException e) {

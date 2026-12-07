@@ -123,10 +123,12 @@ public final class Benchmark {
             throws IOException, InterruptedException {
         boolean correct = true;
         List<Long> times = new ArrayList<>();
+        int lastRebuilt = 0;
         for (int run = 1; run <= WARMUP_RUNS + MEASURED_RUNS; run++) {
             scenario.setup().before(editNumber++);
             Timed timed = runForgeGraph(project.root());
             Set<String> rebuilt = BenchSupport.rebuiltTargets(timed.output());
+            lastRebuilt = rebuilt.size();
             boolean ok = timed.exitCode() == 0 && rebuilt.equals(scenario.expected());
             if (!ok) {
                 correct = false;
@@ -144,7 +146,7 @@ public final class Benchmark {
         Stats stats = Stats.of(times);
         System.out.println(scenario.name() + ": " + stats + (correct ? "" : "  WRONG"));
         return new Row(scenario.name(), project.dependencies().size(), stats, baseline,
-                scenario.expected().size(), correct);
+                lastRebuilt, correct);
     }
 
     /** One javac call over every source file: what you would do without a build tool. */

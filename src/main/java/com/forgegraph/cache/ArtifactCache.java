@@ -14,7 +14,7 @@ import java.util.Optional;
 import java.util.regex.Pattern;
 
 /**
- * Stores and validates build artifacts. For the MVP an artifact is the class-output directory of one target.
+ * Stores and validates build artifacts. An artifact is the class-output directory of one target.
  *
  * <pre>
  * &lt;cacheDir&gt;/artifacts/&lt;target&gt;/   promoted artifact: class files + a fingerprint stamp

@@ -85,7 +85,7 @@ public final class BuildEngine {
     private final TargetCompiler compiler;
     private final int maxConcurrency;
 
-    /** An engine that compiles with the system {@code javac}, one worker per processor. */
+    /** An engine that compiles in-process with the JDK's compiler, one worker per processor. */
     public static BuildEngine forProject(Path projectRoot) {
         return new BuildEngine(projectRoot, new JavacCompiler(), Scheduler.defaultConcurrency());
     }

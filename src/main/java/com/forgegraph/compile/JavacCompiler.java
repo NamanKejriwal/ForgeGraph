@@ -43,8 +43,9 @@ import javax.tools.ToolProvider;
  * documentation does not promise that a compiler or a file manager may be used by several threads at the same time
  * (a {@code JavaFileManager} "is not required to support multi-threaded access"). So nothing is shared: every call
  * asks {@link ToolProvider#getSystemJavaCompiler()} for the compiler, creates its own file manager and closes it
- * when done. On JDK 21 each {@code getSystemJavaCompiler()} call returns a new compiler object (checked, though the
- * documentation does not say so); either way, each compile gets its own task and its own file manager.
+ * when done. On JDK 21 each {@code getSystemJavaCompiler()} call happens to return a new compiler object, but the
+ * documentation does not promise it, so nothing here relies on it: each compile gets its own task and its own file
+ * manager.
  *
  * <p>Compiling in-process means compiles share the ForgeGraph JVM's memory, and a compile cannot be killed on its
  * own the way a separate {@code javac} process could.
