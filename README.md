@@ -545,7 +545,7 @@ Where this differs from `PROJECT_SPEC.md`:
 - The specification names the program `build`; the packaged program is `target/forgegraph.jar`.
 - The specification runs the system `javac` through `ProcessBuilder`. ForgeGraph now calls the JDK's compiler in-process through `javax.tools`, which removes one JVM start per rebuilt target (see `BENCHMARKS.md`).
 - An invalid or missing source directory aborts planning with exit code 2 instead of producing a `FAILED` target.
-- Benchmarking (specification section 12) is done by a separate script, `bench/run.sh`, with the results in [BENCHMARKS.md](BENCHMARKS.md).
+- Sections 12 and 14.2 leave benchmarking out of V1 and say V1 claims no measured speedup. ForgeGraph now has a benchmark, `bench/run.sh`, and [BENCHMARKS.md](BENCHMARKS.md) reports measured times against plain `javac`. Two items from section 12 are not done: comparing one worker thread with many, and printing a cache-hit ratio.
 - The specification mentions a `metadata/` directory under `.forgegraph/`. Only `state.json`, `artifacts/` and `staging/` exist.
 - Section 15 calls the explanation output `--explain`. It is the `explain <target>` subcommand of section 9.2, which is what is implemented; there is no such flag.
 
