@@ -1,0 +1,8 @@
+{
+  "targets": [
+    { "name": "core",    "sourceDirs": ["core/src"] },
+    { "name": "model",   "sourceDirs": ["model/src"],   "dependencies": ["core"] },
+    { "name": "service", "sourceDirs": ["service/src"], "dependencies": ["model"] },
+    { "name": "extra",   "sourceDirs": ["extra/src"] }
+  ]
+}
