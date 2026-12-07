@@ -330,7 +330,7 @@ Error: Cyclic dependency detected: core -> service -> model -> core
 - **Source change.** The changed target gets a new fingerprint and is rebuilt ("source fingerprint changed"). Its dependents get new fingerprints too and are rebuilt ("dependency [X] was rebuilt"). Everything else is skipped. Editing a compiler flag has the same effect as editing a source file.
 - **Dependency change.** Same mechanism: only the transitive dependents of the changed target are rebuilt, and targets on other branches stay cached.
 - **Missing artifact.** If a recorded artifact is deleted or fails validation, the target is rebuilt ("cached artifact missing or invalid") along with its dependents, even though its fingerprint still matches.
-- **Compilation failure.** The target is `FAILED` and `javac`'s output is printed under it. Its dependents are `BLOCKED` ("dependency [X] failed to compile"; for a target blocked by another blocked target, the failed root cause is named). Independent branches still build. The run exits with code 1.
+- **Compilation failure.** The target is `FAILED` and `javac`'s output is printed under it. Its dependents are `BLOCKED` ("dependency [X] failed"; for a target blocked by another blocked target, the failed root cause is named). Independent branches still build. The run exits with code 1.
 - **Recovery.** Nothing is recorded for a failed target, and its previous artifact and record are left as they were. After fixing the source the next run rebuilds the target and unblocks its dependents. If the fix restores the exact previous content, the fingerprint matches the old record again and everything is a cache hit.
 
 Missing or unreadable source directories, or a target with no `.java` files, are reported as planning errors (exit code 2) before any build starts, not as a failed target.
@@ -446,8 +446,8 @@ FAILED   A  compilation failed (javac exit code 1)
     package a; public class A { int x = "s"; }
                                         ^
     1 error
-BLOCKED  B  dependency [A] failed to compile
-BLOCKED  C  dependency [B] did not build (root cause: [A] failed to compile)
+BLOCKED  B  dependency [A] failed
+BLOCKED  C  dependency [B] did not build (root cause: [A] failed)
 REBUILT  D  source fingerprint changed (sources or compiler flags)
 
 Summary: 1 rebuilt, 0 skipped, 1 failed, 2 blocked

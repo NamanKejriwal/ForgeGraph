@@ -102,7 +102,7 @@ class ExplainerTest {
     void aTargetBlockedDirectlyByAFailureNamesTheFailedDependency() {
         Map<String, TargetReport> all = Map.of("core", failed("core", "boom", ""), "model", blocked("model", "core"));
 
-        assertEquals("dependency [core] failed to compile", Explainer.reason(all.get("model"), all));
+        assertEquals("dependency [core] failed", Explainer.reason(all.get("model"), all));
     }
 
     @Test
@@ -112,7 +112,7 @@ class ExplainerTest {
                 "model", blocked("model", "core"),
                 "service", blocked("service", "model"));
 
-        assertEquals("dependency [model] did not build (root cause: [core] failed to compile)",
+        assertEquals("dependency [model] did not build (root cause: [core] failed)",
                 Explainer.reason(all.get("service"), all));
     }
 
@@ -121,7 +121,7 @@ class ExplainerTest {
         Map<String, TargetReport> all = Map.of(
                 "a", failed("a", "boom", ""), "b", failed("b", "boom", ""), "join", blocked("join", "a", "b"));
 
-        assertEquals("dependencies [a, b] failed to compile", Explainer.reason(all.get("join"), all));
+        assertEquals("dependencies [a, b] failed", Explainer.reason(all.get("join"), all));
     }
 
     @Test
@@ -132,7 +132,7 @@ class ExplainerTest {
                 "mid", blocked("mid", "z"),
                 "join", blocked("join", "mid", "y"));
 
-        assertEquals("dependencies [mid, y] did not build (root cause: [y, z] failed to compile)",
+        assertEquals("dependencies [mid, y] did not build (root cause: [y, z] failed)",
                 Explainer.reason(all.get("join"), all));
     }
 
@@ -144,7 +144,7 @@ class ExplainerTest {
                 "right", blocked("right", "base"),
                 "top", blocked("top", "left", "right"));
 
-        assertEquals("dependencies [left, right] did not build (root cause: [base] failed to compile)",
+        assertEquals("dependencies [left, right] did not build (root cause: [base] failed)",
                 Explainer.reason(all.get("top"), all));
     }
 
@@ -178,7 +178,7 @@ class ExplainerTest {
                 "        int x = 1;",
                 "",
                 "    1 error",
-                "BLOCKED  model  dependency [core] failed to compile",
+                "BLOCKED  model  dependency [core] failed",
                 "",
                 "Summary: 0 rebuilt, 0 skipped, 1 failed, 1 blocked"), Explainer.runReport(reports));
     }

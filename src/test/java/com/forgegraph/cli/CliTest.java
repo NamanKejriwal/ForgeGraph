@@ -191,8 +191,8 @@ class CliTest {
                 FAILED   model    compilation failed (javac exit code 1)
                     model/src/S0.java:1: error: simulated failure
                     1 error
-                BLOCKED  service  dependency [model] failed to compile
-                BLOCKED  cli      dependency [service] did not build (root cause: [model] failed to compile)
+                BLOCKED  service  dependency [model] failed
+                BLOCKED  cli      dependency [service] did not build (root cause: [model] failed)
 
                 Summary: 1 rebuilt, 0 skipped, 1 failed, 2 blocked
                 """, result.out());
@@ -206,7 +206,7 @@ class CliTest {
         Outcome result = cli(FakeCompiler.failingFor("left"), "run");
 
         assertEquals(Cli.EXIT_BUILD_FAILED, result.code());
-        assertTrue(result.out().contains("BLOCKED  top    dependency [left] failed to compile"), result.out());
+        assertTrue(result.out().contains("BLOCKED  top    dependency [left] failed"), result.out());
         // A first build: every target has no previous build, which is reported ahead of "dependency rebuilt".
         assertTrue(result.out().contains("REBUILT  right  no previous build"), result.out());
     }

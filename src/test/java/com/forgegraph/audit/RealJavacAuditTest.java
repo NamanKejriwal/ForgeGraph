@@ -203,7 +203,7 @@ class RealJavacAuditTest {
         assertTrue(result.out().contains("FAILED   bad    compilation failed (javac exit code 2)"), result.out());
         assertTrue(result.out().contains("invalid flag: --no-such-flag"), result.out());
         assertTrue(result.out().contains("REBUILT  good"), result.out());
-        assertTrue(result.out().contains("BLOCKED  after  dependency [bad] failed to compile"), result.out());
+        assertTrue(result.out().contains("BLOCKED  after  dependency [bad] failed"), result.out());
     }
 
     @Test

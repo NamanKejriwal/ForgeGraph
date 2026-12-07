@@ -92,10 +92,10 @@ public final class Explainer {
         List<String> blockers = report.blockedBy();
         boolean allFailed = blockers.stream().allMatch(b -> all.get(b) != null && all.get(b).state() == TaskState.FAILED);
         if (allFailed) {
-            return noun(blockers) + " " + names(blockers) + " failed to compile";
+            return noun(blockers) + " " + names(blockers) + " failed";
         }
         return noun(blockers) + " " + names(blockers) + " did not build (root cause: "
-                + names(rootCauses(blockers, all)) + " failed to compile)";
+                + names(rootCauses(blockers, all)) + " failed)";
     }
 
     /** The failed targets at the top of the chains of blocked dependencies, sorted. */

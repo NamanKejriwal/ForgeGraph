@@ -261,8 +261,8 @@ class CliEndToEndTest {
                 lines.get(2), "javac's own words, with the path relative to the project");
         assertTrue(result.out().contains("    1 error"), result.out());
         assertTrue(result.out().contains("""
-                BLOCKED  service  dependency [model] failed to compile
-                BLOCKED  cli      dependency [service] did not build (root cause: [model] failed to compile)
+                BLOCKED  service  dependency [model] failed
+                BLOCKED  cli      dependency [service] did not build (root cause: [model] failed)
 
                 Summary: 0 rebuilt, 1 skipped, 1 failed, 2 blocked
                 """), result.out());
@@ -379,10 +379,10 @@ class CliEndToEndTest {
 
         assertEquals(Cli.EXIT_BUILD_FAILED, result.code());
         assertTrue(result.out().contains("FAILED   base   compilation failed (javac exit code 1)"), result.out());
-        assertTrue(result.out().contains("BLOCKED  left   dependency [base] failed to compile"), result.out());
-        assertTrue(result.out().contains("BLOCKED  right  dependency [base] failed to compile"), result.out());
+        assertTrue(result.out().contains("BLOCKED  left   dependency [base] failed"), result.out());
+        assertTrue(result.out().contains("BLOCKED  right  dependency [base] failed"), result.out());
         assertTrue(result.out().contains(
-                "BLOCKED  top    dependencies [left, right] did not build (root cause: [base] failed to compile)"), result.out());
+                "BLOCKED  top    dependencies [left, right] did not build (root cause: [base] failed)"), result.out());
     }
 
     @Test
