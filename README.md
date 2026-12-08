@@ -13,7 +13,7 @@ An incremental build engine for Java projects: given targets and the dependencie
 | Fingerprint | deterministic SHA-256 |
 | Scheduling | bounded, dependency-aware DAG execution |
 | Interface | command line, six commands |
-| Tests | 943 (0 failures, 0 errors, 0 skipped) |
+| Tests | 952 (0 failures, 0 errors, 0 skipped) |
 | Runtime dependency | Gson |
 | License | MIT |
 
@@ -196,16 +196,19 @@ A compile writes into a staging directory, and only a successful one, whose sour
 
 ## Benchmarks
 
-Measured on one M2 laptop with generated projects, against a single plain `javac` call over every file. Full method, tables and caveats are in [BENCHMARKS.md](BENCHMARKS.md).
+Measured on one M2 laptop with generated projects, against a single plain `javac` call over every file and, in one part, against Maven and Gradle. Full method, tables and caveats are in [BENCHMARKS.md](BENCHMARKS.md).
 
 - On 200 targets, a build with one top-layer target changed took 0.40 s against 1.00 s for plain `javac`, and a build with nothing changed took 0.21 s.
 - A clean build of 200 targets is slower: 1.57 s against 1.00 s.
 - The biggest gain came from compiling in-process. Moving from one `javac` process per target to `javax.tools` cut the 200-target clean build from 32.7 s to 1.6 s.
 - On 100 modules, ForgeGraph stays faster until 25% to 50% of the modules change when the changes sit at the top of the graph, and until 10% to 25% when they are picked at random.
 - A scripted day of 50 seeded rebuilds took 21.2 s with ForgeGraph against 41.9 s with plain `javac`.
+- On the same 50 rebuilds in a later session, ForgeGraph took 20.7 s, plain `javac` 37.6 s, Maven 65.2 s at best and Gradle 19.9 s at best. Gradle recompiled 65 modules where ForgeGraph recompiled 200.
 
 ## Known limitations
 
+- **No library jars.** A target can depend only on other targets in the same `build.json`. There is no field for an external jar, and ForgeGraph sets the compiler's classpath itself, so it cannot build a project that uses third-party libraries.
+- **Everything downstream of a change is rebuilt.** This happens even when the change is inside a method body and cannot affect the targets that depend on it. Gradle skips those targets; [BENCHMARKS.md](BENCHMARKS.md#compared-with-maven-and-gradle) shows the difference.
 - **One ForgeGraph process per project at a time.** There is no lock file. Two processes sharing one `.forgegraph/` directory are unsupported; they share per-target staging directories, so overlapping builds of the same target can mix the output of two compiles into one artifact.
 - **Artifact contents are not hashed.** A cache hit checks the fingerprint stamp, not the class files themselves, so hand-edited or damaged files inside an otherwise intact artifact directory are not detected. `clean` resets the cache.
 - **The JDK version and environment are not part of the fingerprint.** Upgrading the JDK does not invalidate the cache. Flags such as `--release` are part of the fingerprint because they are configured per target; the content of files that flags refer to is not.
@@ -245,7 +248,7 @@ ForgeGraph/
 mvn clean verify
 ```
 
-This runs all 943 tests in about a minute. Tests that call the real `javac` are skipped when no `javac` is available. GitHub Actions runs the same command on JDK 21 for every push to `main` and every pull request. What the suite covers, from unit tests to model-based, concurrency and interrupt tests, is described in [docs/DESIGN.md](docs/DESIGN.md#testing).
+This runs all 952 tests in about a minute. Tests that call the real `javac` are skipped when no `javac` is available. GitHub Actions runs the same command on JDK 21 for every push to `main` and every pull request. What the suite covers, from unit tests to model-based, concurrency and interrupt tests, is described in [docs/DESIGN.md](docs/DESIGN.md#testing).
 
 ## License
 
