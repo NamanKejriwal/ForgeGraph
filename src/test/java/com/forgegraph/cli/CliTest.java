@@ -484,7 +484,7 @@ class CliTest {
 
         assertEquals(Cli.EXIT_INVALID, result.code());
         assertEquals("", result.out(), "nothing goes to standard output");
-        assertTrue(result.err().startsWith("Error: " + expectedMessage + "\nUsage: build <command>"), result.err());
+        assertTrue(result.err().startsWith("Error: " + expectedMessage + "\nUsage: forgegraph <command>"), result.err());
         assertTrue(result.err().contains("  explain <target>    Explain why a target would be rebuilt or skipped"), result.err());
     }
 

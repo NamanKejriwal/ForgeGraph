@@ -20,12 +20,12 @@ import java.util.function.ToIntFunction;
  * the process exit code. It does no building or explaining of its own.
  *
  * <pre>
- * build init                 create a scaffold build.json
- * build run                  build the project incrementally
- * build clean                delete the .forgegraph cache and outputs
- * build status               show the cache size and the recorded build metadata
- * build explain &lt;target&gt;    say why a target would be rebuilt or skipped
- * build affected &lt;target&gt;   list the targets downstream of a target
+ * forgegraph init                 create a scaffold build.json
+ * forgegraph run                  build the project incrementally
+ * forgegraph clean                delete the .forgegraph cache and outputs
+ * forgegraph status               show the cache size and the recorded build metadata
+ * forgegraph explain &lt;target&gt;    say why a target would be rebuilt or skipped
+ * forgegraph affected &lt;target&gt;   list the targets downstream of a target
  * </pre>
  *
  * <p>Normal output goes to the output stream and errors to the error stream. Nothing printed depends on timing,
@@ -49,7 +49,7 @@ public final class Cli {
     public static final int EXIT_INTERRUPTED = 130;
 
     private static final String USAGE = """
-            Usage: build <command> [argument]
+            Usage: forgegraph <command> [argument]
 
             Commands:
               init                Create a scaffold build.json
