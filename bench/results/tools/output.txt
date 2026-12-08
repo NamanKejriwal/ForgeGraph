@@ -1,0 +1,262 @@
+== Machine
+CPU:   Apple M2, 8 cores
+RAM:   16 GB
+OS:    macOS 27.2.1
+java:  /opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home/bin/java
+       openjdk version "21.0.11" 2026-04-21
+       OpenJDK Runtime Environment Homebrew (build 21.0.11)
+       OpenJDK 64-Bit Server VM Homebrew (build 21.0.11, mixed mode, sharing)
+javac: /opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home/bin/javac (javac 21.0.11)
+Date:  2026-12-07 20:58
+
+== mvn -v
+    Apache Maven 3.9.16 (2bdd9fddda4b155ebf8000e807eb73fd829a51d5)
+    Maven home: /opt/homebrew/Cellar/maven/3.9.16/libexec
+    Java version: 21.0.11, vendor: Homebrew, runtime: /opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home
+    Default locale: en_IN, platform encoding: UTF-8
+    OS name: "mac os x", version: "27.2.1", arch: "aarch64", family: "mac"
+== gradle -g /var/folders/h5/j0n3yc_d6dj82flb5559rzw80000gn/T/forgegraph-gradle-home-16555001928773088313 --version
+    Welcome to Gradle 9.9.3!
+    Here are the highlights of this release:
+     - Performance improvements for Kotlin DSL compilation
+     - Test filtering for non-method JUnit Platform tests
+     - Wrapper settings preserved on upgrade
+     - Predefined groups in the Problems API
+    For more details see https://docs.gradle.org/9.9.3/release-notes.html
+    ------------------------------------------------------------
+    Gradle 9.9.3
+    ------------------------------------------------------------
+    Build time:    2026-11-27 14:04:14 UTC
+    Revision:      0dd6ee0b627383856db81ba6635c3fc6718160ce
+    Kotlin:        2.4.21
+    Groovy:        4.0.33
+    Ant:           Apache Ant(TM) version 1.10.17 compiled on April 6 2026
+    Launcher JVM:  21.0.11 (Homebrew 21.0.11)
+    Daemon JVM:    /opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home (no Daemon JVM specified, using current Java home)
+    OS:            Mac OS X 27.2.1 aarch64
+== scenarios, 100 modules, in /var/folders/h5/j0n3yc_d6dj82flb5559rzw80000gn/T/forgegraph-tools-5588345662717799952
+clean build, plain javac: Stats[median=715, min=709, max=728], 100 modules recompiled
+clean build, ForgeGraph: Stats[median=1055, min=1008, max=1093], 100 modules recompiled
+clean build, Maven: Stats[median=2994, min=2950, max=3044], 100 modules recompiled
+clean build, Maven, parallel (-T 1C): Stats[median=2070, min=2021, max=2188], 100 modules recompiled
+clean build, Gradle: Stats[median=1874, min=1746, max=1940], 100 modules recompiled
+clean build, Gradle, parallel + configuration cache: Stats[median=925, min=825, max=1032], 100 modules recompiled
+nothing changed, plain javac: Stats[median=718, min=711, max=725], 100 modules recompiled
+nothing changed, ForgeGraph: Stats[median=180, min=178, max=181], 0 modules recompiled
+nothing changed, Maven: Stats[median=1193, min=1170, max=1202], 0 modules recompiled
+nothing changed, Maven, parallel (-T 1C): Stats[median=1028, min=1026, max=1039], 0 modules recompiled
+nothing changed, Gradle: Stats[median=502, min=482, max=582], 0 modules recompiled
+nothing changed, Gradle, parallel + configuration cache: Stats[median=401, min=371, max=448], 0 modules recompiled
+1 top-layer module edited, plain javac: Stats[median=722, min=720, max=746], 100 modules recompiled
+1 top-layer module edited, ForgeGraph: Stats[median=354, min=352, max=374], 1 modules recompiled
+1 top-layer module edited, Maven: Stats[median=1396, min=1388, max=1443], 1 modules recompiled
+1 top-layer module edited, Maven, parallel (-T 1C): Stats[median=1251, min=1227, max=1316], 1 modules recompiled
+1 top-layer module edited, Gradle: Stats[median=515, min=495, max=536], 1 modules recompiled
+1 top-layer module edited, Gradle, parallel + configuration cache: Stats[median=409, min=388, max=438], 1 modules recompiled
+1 middle-layer module edited, plain javac: Stats[median=815, min=770, max=834], 100 modules recompiled
+1 middle-layer module edited, ForgeGraph: Stats[median=529, min=500, max=547], 6 modules recompiled
+1 middle-layer module edited, Maven: Stats[median=1731, min=1674, max=1828], 6 modules recompiled
+1 middle-layer module edited, Maven, parallel (-T 1C): Stats[median=1461, min=1428, max=1546], 6 modules recompiled
+1 middle-layer module edited, Gradle: Stats[median=572, min=553, max=600], 1 modules recompiled
+1 middle-layer module edited, Gradle, parallel + configuration cache: Stats[median=441, min=438, max=459], 1 modules recompiled
+1 bottom-layer module edited, plain javac: Stats[median=807, min=796, max=843], 100 modules recompiled
+1 bottom-layer module edited, ForgeGraph: Stats[median=627, min=609, max=654], 15 modules recompiled
+1 bottom-layer module edited, Maven: Stats[median=1909, min=1882, max=1993], 15 modules recompiled
+1 bottom-layer module edited, Maven, parallel (-T 1C): Stats[median=1623, min=1544, max=1645], 15 modules recompiled
+1 bottom-layer module edited, Gradle: Stats[median=556, min=542, max=615], 1 modules recompiled
+1 bottom-layer module edited, Gradle, parallel + configuration cache: Stats[median=424, min=413, max=447], 1 modules recompiled
+== day 1 of 3, 100 modules, in /var/folders/h5/j0n3yc_d6dj82flb5559rzw80000gn/T/forgegraph-tools-day-5479035665044254259
+step 1 (upper layers, 2 edited): javac 881 ms/100; forgegraph 530 ms/6; maven 1837 ms/6; maven_parallel 1524 ms/6; gradle 570 ms/2; gradle_tuned 428 ms/2;
+step 2 (no change, 0 edited): javac 851 ms/100; forgegraph 212 ms/0; maven 1341 ms/0; maven_parallel 1146 ms/0; gradle 517 ms/0; gradle_tuned 409 ms/0;
+step 3 (upper layers, 2 edited): javac 812 ms/100; forgegraph 573 ms/6; maven 1752 ms/6; maven_parallel 1420 ms/6; gradle 566 ms/2; gradle_tuned 429 ms/2;
+step 4 (no change, 0 edited): javac 794 ms/100; forgegraph 204 ms/0; maven 1295 ms/0; maven_parallel 1110 ms/0; gradle 520 ms/0; gradle_tuned 400 ms/0;
+step 5 (no change, 0 edited): javac 767 ms/100; forgegraph 203 ms/0; maven 1291 ms/0; maven_parallel 1085 ms/0; gradle 529 ms/0; gradle_tuned 406 ms/0;
+step 6 (middle layer, 1 edited): javac 775 ms/100; forgegraph 521 ms/6; maven 1721 ms/6; maven_parallel 1451 ms/6; gradle 544 ms/1; gradle_tuned 424 ms/1;
+step 7 (core (bottom layer), 1 edited): javac 767 ms/100; forgegraph 597 ms/15; maven 1941 ms/15; maven_parallel 1540 ms/15; gradle 521 ms/1; gradle_tuned 384 ms/1;
+step 8 (middle layer, 1 edited): javac 760 ms/100; forgegraph 508 ms/6; maven 1714 ms/6; maven_parallel 1460 ms/6; gradle 548 ms/1; gradle_tuned 428 ms/1;
+step 9 (middle layer, 1 edited): javac 764 ms/100; forgegraph 502 ms/6; maven 1606 ms/6; maven_parallel 1374 ms/6; gradle 505 ms/1; gradle_tuned 392 ms/1;
+step 10 (upper layers, 2 edited): javac 766 ms/100; forgegraph 430 ms/4; maven 1543 ms/4; maven_parallel 1289 ms/4; gradle 550 ms/2; gradle_tuned 417 ms/2;
+step 11 (upper layers, 1 edited): javac 762 ms/100; forgegraph 371 ms/1; maven 1453 ms/1; maven_parallel 1217 ms/1; gradle 488 ms/1; gradle_tuned 410 ms/1;
+step 12 (middle layer, 1 edited): javac 777 ms/100; forgegraph 492 ms/6; maven 1592 ms/6; maven_parallel 1328 ms/6; gradle 483 ms/1; gradle_tuned 401 ms/1;
+step 13 (upper layers, 1 edited): javac 738 ms/100; forgegraph 375 ms/1; maven 1398 ms/1; maven_parallel 1258 ms/1; gradle 487 ms/1; gradle_tuned 404 ms/1;
+step 14 (upper layers, 2 edited): javac 756 ms/100; forgegraph 437 ms/4; maven 1660 ms/4; maven_parallel 1264 ms/4; gradle 487 ms/2; gradle_tuned 391 ms/2;
+step 15 (upper layers, 1 edited): javac 735 ms/100; forgegraph 441 ms/3; maven 1483 ms/3; maven_parallel 1265 ms/3; gradle 533 ms/1; gradle_tuned 426 ms/1;
+step 16 (middle layer, 1 edited): javac 745 ms/100; forgegraph 474 ms/6; maven 1549 ms/6; maven_parallel 1301 ms/6; gradle 480 ms/1; gradle_tuned 401 ms/1;
+step 17 (upper layers, 3 edited): javac 769 ms/100; forgegraph 480 ms/5; maven 1607 ms/5; maven_parallel 1295 ms/5; gradle 551 ms/3; gradle_tuned 405 ms/3;
+step 18 (no change, 0 edited): javac 745 ms/100; forgegraph 186 ms/0; maven 1188 ms/0; maven_parallel 994 ms/0; gradle 472 ms/0; gradle_tuned 371 ms/0;
+step 19 (no change, 0 edited): javac 740 ms/100; forgegraph 186 ms/0; maven 1156 ms/0; maven_parallel 1001 ms/0; gradle 458 ms/0; gradle_tuned 376 ms/0;
+step 20 (upper layers, 3 edited): javac 741 ms/100; forgegraph 418 ms/3; maven 1464 ms/3; maven_parallel 1226 ms/3; gradle 552 ms/3; gradle_tuned 405 ms/3;
+step 21 (middle layer, 1 edited): javac 726 ms/100; forgegraph 467 ms/6; maven 1529 ms/6; maven_parallel 1385 ms/6; gradle 487 ms/1; gradle_tuned 392 ms/1;
+step 22 (upper layers, 2 edited): javac 734 ms/100; forgegraph 440 ms/4; maven 1521 ms/4; maven_parallel 1318 ms/4; gradle 504 ms/2; gradle_tuned 375 ms/2;
+step 23 (upper layers, 1 edited): javac 720 ms/100; forgegraph 377 ms/1; maven 1381 ms/1; maven_parallel 1220 ms/1; gradle 469 ms/1; gradle_tuned 410 ms/1;
+step 24 (upper layers, 1 edited): javac 728 ms/100; forgegraph 366 ms/1; maven 1395 ms/1; maven_parallel 1277 ms/1; gradle 494 ms/1; gradle_tuned 388 ms/1;
+step 25 (middle layer, 1 edited): javac 723 ms/100; forgegraph 483 ms/6; maven 1563 ms/6; maven_parallel 1345 ms/6; gradle 475 ms/1; gradle_tuned 411 ms/1;
+step 26 (upper layers, 2 edited): javac 740 ms/100; forgegraph 398 ms/2; maven 1504 ms/2; maven_parallel 1287 ms/2; gradle 508 ms/2; gradle_tuned 384 ms/2;
+step 27 (upper layers, 2 edited): javac 716 ms/100; forgegraph 404 ms/2; maven 1514 ms/2; maven_parallel 1257 ms/2; gradle 512 ms/2; gradle_tuned 408 ms/2;
+step 28 (middle layer, 1 edited): javac 735 ms/100; forgegraph 488 ms/6; maven 1649 ms/6; maven_parallel 1373 ms/6; gradle 498 ms/1; gradle_tuned 390 ms/1;
+step 29 (upper layers, 1 edited): javac 706 ms/100; forgegraph 379 ms/1; maven 1452 ms/1; maven_parallel 1271 ms/1; gradle 493 ms/1; gradle_tuned 393 ms/1;
+step 30 (core (bottom layer), 1 edited): javac 719 ms/100; forgegraph 578 ms/15; maven 1863 ms/15; maven_parallel 1486 ms/15; gradle 472 ms/1; gradle_tuned 386 ms/1;
+step 31 (upper layers, 3 edited): javac 728 ms/100; forgegraph 411 ms/3; maven 1556 ms/3; maven_parallel 1275 ms/3; gradle 516 ms/3; gradle_tuned 406 ms/3;
+step 32 (middle layer, 1 edited): javac 720 ms/100; forgegraph 498 ms/6; maven 1645 ms/6; maven_parallel 1329 ms/6; gradle 488 ms/1; gradle_tuned 388 ms/1;
+step 33 (no change, 0 edited): javac 704 ms/100; forgegraph 187 ms/0; maven 1236 ms/0; maven_parallel 1039 ms/0; gradle 484 ms/0; gradle_tuned 375 ms/0;
+step 34 (upper layers, 2 edited): javac 737 ms/100; forgegraph 449 ms/4; maven 1581 ms/4; maven_parallel 1273 ms/4; gradle 526 ms/2; gradle_tuned 386 ms/2;
+step 35 (upper layers, 3 edited): javac 724 ms/100; forgegraph 474 ms/5; maven 1623 ms/5; maven_parallel 1346 ms/5; gradle 528 ms/3; gradle_tuned 406 ms/3;
+step 36 (no change, 0 edited): javac 721 ms/100; forgegraph 193 ms/0; maven 1248 ms/0; maven_parallel 1049 ms/0; gradle 494 ms/0; gradle_tuned 358 ms/0;
+step 37 (upper layers, 3 edited): javac 725 ms/100; forgegraph 459 ms/5; maven 1526 ms/5; maven_parallel 1281 ms/5; gradle 535 ms/3; gradle_tuned 383 ms/3;
+step 38 (upper layers, 3 edited): javac 742 ms/100; forgegraph 454 ms/7; maven 1606 ms/7; maven_parallel 1301 ms/7; gradle 499 ms/3; gradle_tuned 391 ms/3;
+step 39 (upper layers, 1 edited): javac 739 ms/100; forgegraph 434 ms/3; maven 1493 ms/3; maven_parallel 1262 ms/3; gradle 488 ms/1; gradle_tuned 393 ms/1;
+step 40 (upper layers, 1 edited): javac 746 ms/100; forgegraph 381 ms/1; maven 1388 ms/1; maven_parallel 1261 ms/1; gradle 499 ms/1; gradle_tuned 389 ms/1;
+step 41 (no change, 0 edited): javac 742 ms/100; forgegraph 192 ms/0; maven 1236 ms/0; maven_parallel 1055 ms/0; gradle 470 ms/0; gradle_tuned 371 ms/0;
+step 42 (upper layers, 1 edited): javac 720 ms/100; forgegraph 430 ms/3; maven 1561 ms/3; maven_parallel 1278 ms/3; gradle 510 ms/1; gradle_tuned 390 ms/1;
+step 43 (upper layers, 1 edited): javac 736 ms/100; forgegraph 371 ms/1; maven 1391 ms/1; maven_parallel 1201 ms/1; gradle 463 ms/1; gradle_tuned 408 ms/1;
+step 44 (no change, 0 edited): javac 764 ms/100; forgegraph 187 ms/0; maven 1164 ms/0; maven_parallel 984 ms/0; gradle 470 ms/0; gradle_tuned 364 ms/0;
+step 45 (upper layers, 3 edited): javac 745 ms/100; forgegraph 498 ms/7; maven 1618 ms/7; maven_parallel 1307 ms/7; gradle 556 ms/3; gradle_tuned 412 ms/3;
+step 46 (core (bottom layer), 1 edited): javac 728 ms/100; forgegraph 576 ms/15; maven 1770 ms/15; maven_parallel 1428 ms/15; gradle 507 ms/1; gradle_tuned 387 ms/1;
+step 47 (middle layer, 1 edited): javac 730 ms/100; forgegraph 492 ms/6; maven 1587 ms/6; maven_parallel 1330 ms/6; gradle 509 ms/1; gradle_tuned 403 ms/1;
+step 48 (no change, 0 edited): javac 749 ms/100; forgegraph 194 ms/0; maven 1241 ms/0; maven_parallel 1067 ms/0; gradle 476 ms/0; gradle_tuned 376 ms/0;
+step 49 (upper layers, 2 edited): javac 732 ms/100; forgegraph 464 ms/4; maven 1605 ms/4; maven_parallel 1289 ms/4; gradle 518 ms/2; gradle_tuned 436 ms/2;
+step 50 (upper layers, 3 edited): javac 759 ms/100; forgegraph 496 ms/8; maven 1653 ms/8; maven_parallel 1330 ms/8; gradle 551 ms/3; gradle_tuned 393 ms/3;
+== day 2 of 3, 100 modules, in /var/folders/h5/j0n3yc_d6dj82flb5559rzw80000gn/T/forgegraph-tools-day-7181901873809619637
+step 1 (upper layers, 2 edited): javac 795 ms/100; forgegraph 498 ms/6; maven 1784 ms/6; maven_parallel 1427 ms/6; gradle 517 ms/2; gradle_tuned 396 ms/2;
+step 2 (no change, 0 edited): javac 793 ms/100; forgegraph 203 ms/0; maven 1299 ms/0; maven_parallel 1111 ms/0; gradle 497 ms/0; gradle_tuned 387 ms/0;
+step 3 (upper layers, 2 edited): javac 773 ms/100; forgegraph 483 ms/6; maven 1745 ms/6; maven_parallel 1439 ms/6; gradle 538 ms/2; gradle_tuned 380 ms/2;
+step 4 (no change, 0 edited): javac 771 ms/100; forgegraph 203 ms/0; maven 1317 ms/0; maven_parallel 1136 ms/0; gradle 495 ms/0; gradle_tuned 364 ms/0;
+step 5 (no change, 0 edited): javac 766 ms/100; forgegraph 203 ms/0; maven 1311 ms/0; maven_parallel 1198 ms/0; gradle 526 ms/0; gradle_tuned 378 ms/0;
+step 6 (middle layer, 1 edited): javac 749 ms/100; forgegraph 504 ms/6; maven 1667 ms/6; maven_parallel 1439 ms/6; gradle 491 ms/1; gradle_tuned 369 ms/1;
+step 7 (core (bottom layer), 1 edited): javac 767 ms/100; forgegraph 602 ms/15; maven 1884 ms/15; maven_parallel 1501 ms/15; gradle 557 ms/1; gradle_tuned 398 ms/1;
+step 8 (middle layer, 1 edited): javac 752 ms/100; forgegraph 512 ms/6; maven 1658 ms/6; maven_parallel 1390 ms/6; gradle 507 ms/1; gradle_tuned 376 ms/1;
+step 9 (middle layer, 1 edited): javac 738 ms/100; forgegraph 516 ms/6; maven 1678 ms/6; maven_parallel 1411 ms/6; gradle 517 ms/1; gradle_tuned 390 ms/1;
+step 10 (upper layers, 2 edited): javac 747 ms/100; forgegraph 474 ms/4; maven 1603 ms/4; maven_parallel 1370 ms/4; gradle 496 ms/2; gradle_tuned 386 ms/2;
+step 11 (upper layers, 1 edited): javac 721 ms/100; forgegraph 394 ms/1; maven 1476 ms/1; maven_parallel 1299 ms/1; gradle 523 ms/1; gradle_tuned 417 ms/1;
+step 12 (middle layer, 1 edited): javac 741 ms/100; forgegraph 501 ms/6; maven 1667 ms/6; maven_parallel 1340 ms/6; gradle 500 ms/1; gradle_tuned 373 ms/1;
+step 13 (upper layers, 1 edited): javac 725 ms/100; forgegraph 386 ms/1; maven 1399 ms/1; maven_parallel 1252 ms/1; gradle 506 ms/1; gradle_tuned 398 ms/1;
+step 14 (upper layers, 2 edited): javac 726 ms/100; forgegraph 464 ms/4; maven 1610 ms/4; maven_parallel 1353 ms/4; gradle 508 ms/2; gradle_tuned 382 ms/2;
+step 15 (upper layers, 1 edited): javac 737 ms/100; forgegraph 448 ms/3; maven 1471 ms/3; maven_parallel 1275 ms/3; gradle 492 ms/1; gradle_tuned 411 ms/1;
+step 16 (middle layer, 1 edited): javac 740 ms/100; forgegraph 503 ms/6; maven 1576 ms/6; maven_parallel 1314 ms/6; gradle 483 ms/1; gradle_tuned 382 ms/1;
+step 17 (upper layers, 3 edited): javac 735 ms/100; forgegraph 474 ms/5; maven 1662 ms/5; maven_parallel 1354 ms/5; gradle 566 ms/3; gradle_tuned 413 ms/3;
+step 18 (no change, 0 edited): javac 755 ms/100; forgegraph 194 ms/0; maven 1263 ms/0; maven_parallel 1019 ms/0; gradle 483 ms/0; gradle_tuned 370 ms/0;
+step 19 (no change, 0 edited): javac 720 ms/100; forgegraph 193 ms/0; maven 1250 ms/0; maven_parallel 1062 ms/0; gradle 483 ms/0; gradle_tuned 370 ms/0;
+step 20 (upper layers, 3 edited): javac 742 ms/100; forgegraph 439 ms/3; maven 1558 ms/3; maven_parallel 1264 ms/3; gradle 538 ms/3; gradle_tuned 389 ms/3;
+step 21 (middle layer, 1 edited): javac 736 ms/100; forgegraph 503 ms/6; maven 1646 ms/6; maven_parallel 1342 ms/6; gradle 473 ms/1; gradle_tuned 376 ms/1;
+step 22 (upper layers, 2 edited): javac 738 ms/100; forgegraph 474 ms/4; maven 1612 ms/4; maven_parallel 1297 ms/4; gradle 503 ms/2; gradle_tuned 411 ms/2;
+step 23 (upper layers, 1 edited): javac 714 ms/100; forgegraph 395 ms/1; maven 1484 ms/1; maven_parallel 1232 ms/1; gradle 471 ms/1; gradle_tuned 379 ms/1;
+step 24 (upper layers, 1 edited): javac 728 ms/100; forgegraph 382 ms/1; maven 1433 ms/1; maven_parallel 1268 ms/1; gradle 495 ms/1; gradle_tuned 385 ms/1;
+step 25 (middle layer, 1 edited): javac 728 ms/100; forgegraph 498 ms/6; maven 1657 ms/6; maven_parallel 1405 ms/6; gradle 500 ms/1; gradle_tuned 369 ms/1;
+step 26 (upper layers, 2 edited): javac 733 ms/100; forgegraph 403 ms/2; maven 1534 ms/2; maven_parallel 1299 ms/2; gradle 534 ms/2; gradle_tuned 410 ms/2;
+step 27 (upper layers, 2 edited): javac 736 ms/100; forgegraph 398 ms/2; maven 1475 ms/2; maven_parallel 1234 ms/2; gradle 489 ms/2; gradle_tuned 390 ms/2;
+step 28 (middle layer, 1 edited): javac 735 ms/100; forgegraph 465 ms/6; maven 1647 ms/6; maven_parallel 1342 ms/6; gradle 508 ms/1; gradle_tuned 381 ms/1;
+step 29 (upper layers, 1 edited): javac 733 ms/100; forgegraph 374 ms/1; maven 1472 ms/1; maven_parallel 1678 ms/1; gradle 964 ms/1; gradle_tuned 427 ms/1;
+step 30 (core (bottom layer), 1 edited): javac 746 ms/100; forgegraph 580 ms/15; maven 1836 ms/15; maven_parallel 1517 ms/15; gradle 545 ms/1; gradle_tuned 405 ms/1;
+step 31 (upper layers, 3 edited): javac 753 ms/100; forgegraph 430 ms/3; maven 1524 ms/3; maven_parallel 1293 ms/3; gradle 537 ms/3; gradle_tuned 386 ms/3;
+step 32 (middle layer, 1 edited): javac 726 ms/100; forgegraph 495 ms/6; maven 1621 ms/6; maven_parallel 1348 ms/6; gradle 529 ms/1; gradle_tuned 407 ms/1;
+step 33 (no change, 0 edited): javac 768 ms/100; forgegraph 200 ms/0; maven 1269 ms/0; maven_parallel 1053 ms/0; gradle 473 ms/0; gradle_tuned 362 ms/0;
+step 34 (upper layers, 2 edited): javac 745 ms/100; forgegraph 458 ms/4; maven 1556 ms/4; maven_parallel 1324 ms/4; gradle 536 ms/2; gradle_tuned 398 ms/2;
+step 35 (upper layers, 3 edited): javac 752 ms/100; forgegraph 474 ms/5; maven 1618 ms/5; maven_parallel 1327 ms/5; gradle 529 ms/3; gradle_tuned 385 ms/3;
+step 36 (no change, 0 edited): javac 759 ms/100; forgegraph 187 ms/0; maven 1220 ms/0; maven_parallel 1043 ms/0; gradle 463 ms/0; gradle_tuned 398 ms/0;
+step 37 (upper layers, 3 edited): javac 754 ms/100; forgegraph 484 ms/5; maven 1612 ms/5; maven_parallel 1329 ms/5; gradle 523 ms/3; gradle_tuned 378 ms/3;
+step 38 (upper layers, 3 edited): javac 743 ms/100; forgegraph 503 ms/7; maven 1686 ms/7; maven_parallel 1345 ms/7; gradle 533 ms/3; gradle_tuned 416 ms/3;
+step 39 (upper layers, 1 edited): javac 832 ms/100; forgegraph 470 ms/3; maven 1574 ms/3; maven_parallel 1330 ms/3; gradle 504 ms/1; gradle_tuned 400 ms/1;
+step 40 (upper layers, 1 edited): javac 752 ms/100; forgegraph 383 ms/1; maven 1436 ms/1; maven_parallel 1256 ms/1; gradle 478 ms/1; gradle_tuned 388 ms/1;
+step 41 (no change, 0 edited): javac 760 ms/100; forgegraph 194 ms/0; maven 1237 ms/0; maven_parallel 1040 ms/0; gradle 481 ms/0; gradle_tuned 378 ms/0;
+step 42 (upper layers, 1 edited): javac 760 ms/100; forgegraph 444 ms/3; maven 1568 ms/3; maven_parallel 1308 ms/3; gradle 505 ms/1; gradle_tuned 386 ms/1;
+step 43 (upper layers, 1 edited): javac 767 ms/100; forgegraph 399 ms/1; maven 1444 ms/1; maven_parallel 1326 ms/1; gradle 513 ms/1; gradle_tuned 391 ms/1;
+step 44 (no change, 0 edited): javac 762 ms/100; forgegraph 194 ms/0; maven 1281 ms/0; maven_parallel 1079 ms/0; gradle 490 ms/0; gradle_tuned 383 ms/0;
+step 45 (upper layers, 3 edited): javac 763 ms/100; forgegraph 474 ms/7; maven 1732 ms/7; maven_parallel 1375 ms/7; gradle 575 ms/3; gradle_tuned 385 ms/3;
+step 46 (core (bottom layer), 1 edited): javac 769 ms/100; forgegraph 610 ms/15; maven 1852 ms/15; maven_parallel 1570 ms/15; gradle 503 ms/1; gradle_tuned 379 ms/1;
+step 47 (middle layer, 1 edited): javac 772 ms/100; forgegraph 524 ms/6; maven 1726 ms/6; maven_parallel 1402 ms/6; gradle 511 ms/1; gradle_tuned 455 ms/1;
+step 48 (no change, 0 edited): javac 780 ms/100; forgegraph 199 ms/0; maven 1287 ms/0; maven_parallel 1125 ms/0; gradle 494 ms/0; gradle_tuned 392 ms/0;
+step 49 (upper layers, 2 edited): javac 766 ms/100; forgegraph 448 ms/4; maven 1603 ms/4; maven_parallel 1337 ms/4; gradle 521 ms/2; gradle_tuned 394 ms/2;
+step 50 (upper layers, 3 edited): javac 771 ms/100; forgegraph 511 ms/8; maven 1704 ms/8; maven_parallel 1380 ms/8; gradle 541 ms/3; gradle_tuned 397 ms/3;
+== day 3 of 3, 100 modules, in /var/folders/h5/j0n3yc_d6dj82flb5559rzw80000gn/T/forgegraph-tools-day-14981163147625309357
+step 1 (upper layers, 2 edited): javac 876 ms/100; forgegraph 507 ms/6; maven 1865 ms/6; maven_parallel 1441 ms/6; gradle 605 ms/2; gradle_tuned 443 ms/2;
+step 2 (no change, 0 edited): javac 796 ms/100; forgegraph 204 ms/0; maven 1305 ms/0; maven_parallel 1108 ms/0; gradle 513 ms/0; gradle_tuned 390 ms/0;
+step 3 (upper layers, 2 edited): javac 770 ms/100; forgegraph 493 ms/6; maven 1831 ms/6; maven_parallel 1412 ms/6; gradle 580 ms/2; gradle_tuned 437 ms/2;
+step 4 (no change, 0 edited): javac 788 ms/100; forgegraph 192 ms/0; maven 1261 ms/0; maven_parallel 1066 ms/0; gradle 487 ms/0; gradle_tuned 387 ms/0;
+step 5 (no change, 0 edited): javac 755 ms/100; forgegraph 198 ms/0; maven 1263 ms/0; maven_parallel 1059 ms/0; gradle 483 ms/0; gradle_tuned 374 ms/0;
+step 6 (middle layer, 1 edited): javac 765 ms/100; forgegraph 499 ms/6; maven 1657 ms/6; maven_parallel 1395 ms/6; gradle 528 ms/1; gradle_tuned 402 ms/1;
+step 7 (core (bottom layer), 1 edited): javac 766 ms/100; forgegraph 621 ms/15; maven 1898 ms/15; maven_parallel 1698 ms/15; gradle 571 ms/1; gradle_tuned 434 ms/1;
+step 8 (middle layer, 1 edited): javac 874 ms/100; forgegraph 599 ms/6; maven 1902 ms/6; maven_parallel 1729 ms/6; gradle 654 ms/1; gradle_tuned 479 ms/1;
+step 9 (middle layer, 1 edited): javac 949 ms/100; forgegraph 633 ms/6; maven 2169 ms/6; maven_parallel 1720 ms/6; gradle 614 ms/1; gradle_tuned 468 ms/1;
+step 10 (upper layers, 2 edited): javac 922 ms/100; forgegraph 552 ms/4; maven 2073 ms/4; maven_parallel 1759 ms/4; gradle 678 ms/2; gradle_tuned 475 ms/2;
+step 11 (upper layers, 1 edited): javac 961 ms/100; forgegraph 501 ms/1; maven 1761 ms/1; maven_parallel 1606 ms/1; gradle 645 ms/1; gradle_tuned 460 ms/1;
+step 12 (middle layer, 1 edited): javac 943 ms/100; forgegraph 638 ms/6; maven 1974 ms/6; maven_parallel 1657 ms/6; gradle 632 ms/1; gradle_tuned 480 ms/1;
+step 13 (upper layers, 1 edited): javac 950 ms/100; forgegraph 516 ms/1; maven 1769 ms/1; maven_parallel 1522 ms/1; gradle 613 ms/1; gradle_tuned 472 ms/1;
+step 14 (upper layers, 2 edited): javac 941 ms/100; forgegraph 586 ms/4; maven 1913 ms/4; maven_parallel 1610 ms/4; gradle 657 ms/2; gradle_tuned 471 ms/2;
+step 15 (upper layers, 1 edited): javac 932 ms/100; forgegraph 533 ms/3; maven 1878 ms/3; maven_parallel 1611 ms/3; gradle 625 ms/1; gradle_tuned 458 ms/1;
+step 16 (middle layer, 1 edited): javac 937 ms/100; forgegraph 597 ms/6; maven 1971 ms/6; maven_parallel 1676 ms/6; gradle 655 ms/1; gradle_tuned 463 ms/1;
+step 17 (upper layers, 3 edited): javac 943 ms/100; forgegraph 562 ms/5; maven 1958 ms/5; maven_parallel 1666 ms/5; gradle 633 ms/3; gradle_tuned 482 ms/3;
+step 18 (no change, 0 edited): javac 960 ms/100; forgegraph 248 ms/0; maven 1688 ms/0; maven_parallel 1265 ms/0; gradle 603 ms/0; gradle_tuned 454 ms/0;
+step 19 (no change, 0 edited): javac 942 ms/100; forgegraph 229 ms/0; maven 1458 ms/0; maven_parallel 1261 ms/0; gradle 599 ms/0; gradle_tuned 443 ms/0;
+step 20 (upper layers, 3 edited): javac 921 ms/100; forgegraph 509 ms/3; maven 1882 ms/3; maven_parallel 1616 ms/3; gradle 682 ms/3; gradle_tuned 460 ms/3;
+step 21 (middle layer, 1 edited): javac 939 ms/100; forgegraph 596 ms/6; maven 1986 ms/6; maven_parallel 1667 ms/6; gradle 626 ms/1; gradle_tuned 461 ms/1;
+step 22 (upper layers, 2 edited): javac 928 ms/100; forgegraph 571 ms/4; maven 1895 ms/4; maven_parallel 1609 ms/4; gradle 640 ms/2; gradle_tuned 482 ms/2;
+step 23 (upper layers, 1 edited): javac 970 ms/100; forgegraph 478 ms/1; maven 1735 ms/1; maven_parallel 1545 ms/1; gradle 595 ms/1; gradle_tuned 471 ms/1;
+step 24 (upper layers, 1 edited): javac 958 ms/100; forgegraph 481 ms/1; maven 1756 ms/1; maven_parallel 1543 ms/1; gradle 610 ms/1; gradle_tuned 483 ms/1;
+step 25 (middle layer, 1 edited): javac 925 ms/100; forgegraph 603 ms/6; maven 1949 ms/6; maven_parallel 1698 ms/6; gradle 621 ms/1; gradle_tuned 454 ms/1;
+step 26 (upper layers, 2 edited): javac 939 ms/100; forgegraph 516 ms/2; maven 1820 ms/2; maven_parallel 1541 ms/2; gradle 653 ms/2; gradle_tuned 476 ms/2;
+step 27 (upper layers, 2 edited): javac 933 ms/100; forgegraph 496 ms/2; maven 1808 ms/2; maven_parallel 1538 ms/2; gradle 643 ms/2; gradle_tuned 470 ms/2;
+step 28 (middle layer, 1 edited): javac 953 ms/100; forgegraph 591 ms/6; maven 1953 ms/6; maven_parallel 1661 ms/6; gradle 632 ms/1; gradle_tuned 456 ms/1;
+step 29 (upper layers, 1 edited): javac 921 ms/100; forgegraph 466 ms/1; maven 1873 ms/1; maven_parallel 1558 ms/1; gradle 640 ms/1; gradle_tuned 531 ms/1;
+step 30 (core (bottom layer), 1 edited): javac 955 ms/100; forgegraph 746 ms/15; maven 2249 ms/15; maven_parallel 1961 ms/15; gradle 649 ms/1; gradle_tuned 475 ms/1;
+step 31 (upper layers, 3 edited): javac 988 ms/100; forgegraph 545 ms/3; maven 2067 ms/3; maven_parallel 1620 ms/3; gradle 665 ms/3; gradle_tuned 473 ms/3;
+step 32 (middle layer, 1 edited): javac 943 ms/100; forgegraph 647 ms/6; maven 2192 ms/6; maven_parallel 1748 ms/6; gradle 657 ms/1; gradle_tuned 515 ms/1;
+step 33 (no change, 0 edited): javac 948 ms/100; forgegraph 231 ms/0; maven 1472 ms/0; maven_parallel 1269 ms/0; gradle 594 ms/0; gradle_tuned 443 ms/0;
+step 34 (upper layers, 2 edited): javac 921 ms/100; forgegraph 552 ms/4; maven 1922 ms/4; maven_parallel 1635 ms/4; gradle 647 ms/2; gradle_tuned 485 ms/2;
+step 35 (upper layers, 3 edited): javac 908 ms/100; forgegraph 572 ms/5; maven 1954 ms/5; maven_parallel 1642 ms/5; gradle 649 ms/3; gradle_tuned 474 ms/3;
+step 36 (no change, 0 edited): javac 967 ms/100; forgegraph 232 ms/0; maven 1463 ms/0; maven_parallel 1249 ms/0; gradle 600 ms/0; gradle_tuned 443 ms/0;
+step 37 (upper layers, 3 edited): javac 941 ms/100; forgegraph 569 ms/5; maven 1961 ms/5; maven_parallel 1639 ms/5; gradle 683 ms/3; gradle_tuned 506 ms/3;
+step 38 (upper layers, 3 edited): javac 938 ms/100; forgegraph 579 ms/7; maven 2062 ms/7; maven_parallel 1832 ms/7; gradle 708 ms/3; gradle_tuned 510 ms/3;
+step 39 (upper layers, 1 edited): javac 945 ms/100; forgegraph 554 ms/3; maven 1873 ms/3; maven_parallel 1589 ms/3; gradle 647 ms/1; gradle_tuned 491 ms/1;
+step 40 (upper layers, 1 edited): javac 940 ms/100; forgegraph 463 ms/1; maven 1772 ms/1; maven_parallel 1652 ms/1; gradle 615 ms/1; gradle_tuned 476 ms/1;
+step 41 (no change, 0 edited): javac 958 ms/100; forgegraph 232 ms/0; maven 1453 ms/0; maven_parallel 1267 ms/0; gradle 596 ms/0; gradle_tuned 459 ms/0;
+step 42 (upper layers, 1 edited): javac 933 ms/100; forgegraph 545 ms/3; maven 2136 ms/3; maven_parallel 1780 ms/3; gradle 670 ms/1; gradle_tuned 517 ms/1;
+step 43 (upper layers, 1 edited): javac 1111 ms/100; forgegraph 540 ms/1; maven 1976 ms/1; maven_parallel 3331 ms/1; gradle 1003 ms/1; gradle_tuned 765 ms/1;
+step 44 (no change, 0 edited): javac 1330 ms/100; forgegraph 333 ms/0; maven 1875 ms/0; maven_parallel 1490 ms/0; gradle 652 ms/0; gradle_tuned 457 ms/0;
+step 45 (upper layers, 3 edited): javac 981 ms/100; forgegraph 655 ms/7; maven 2313 ms/7; maven_parallel 1958 ms/7; gradle 727 ms/3; gradle_tuned 504 ms/3;
+step 46 (core (bottom layer), 1 edited): javac 967 ms/100; forgegraph 761 ms/15; maven 2541 ms/15; maven_parallel 2008 ms/15; gradle 655 ms/1; gradle_tuned 477 ms/1;
+step 47 (middle layer, 1 edited): javac 982 ms/100; forgegraph 644 ms/6; maven 2169 ms/6; maven_parallel 1747 ms/6; gradle 608 ms/1; gradle_tuned 481 ms/1;
+step 48 (no change, 0 edited): javac 1022 ms/100; forgegraph 250 ms/0; maven 1634 ms/0; maven_parallel 1344 ms/0; gradle 660 ms/0; gradle_tuned 476 ms/0;
+step 49 (upper layers, 2 edited): javac 1028 ms/100; forgegraph 630 ms/4; maven 2264 ms/4; maven_parallel 1794 ms/4; gradle 904 ms/2; gradle_tuned 577 ms/2;
+step 50 (upper layers, 3 edited): javac 971 ms/100; forgegraph 603 ms/8; maven 2079 ms/8; maven_parallel 1674 ms/8; gradle 696 ms/3; gradle_tuned 478 ms/3;
+
+scenario,tool,median_ms,min_ms,max_ms,modules_recompiled,correct
+clean build,javac,715,709,728,100,yes
+clean build,forgegraph,1055,1008,1093,100,yes
+clean build,maven,2994,2950,3044,100,yes
+clean build,maven_parallel,2070,2021,2188,100,yes
+clean build,gradle,1874,1746,1940,100,yes
+clean build,gradle_tuned,925,825,1032,100,yes
+nothing changed,javac,718,711,725,100,yes
+nothing changed,forgegraph,180,178,181,0,yes
+nothing changed,maven,1193,1170,1202,0,yes
+nothing changed,maven_parallel,1028,1026,1039,0,yes
+nothing changed,gradle,502,482,582,0,yes
+nothing changed,gradle_tuned,401,371,448,0,yes
+1 top-layer module edited,javac,722,720,746,100,yes
+1 top-layer module edited,forgegraph,354,352,374,1,yes
+1 top-layer module edited,maven,1396,1388,1443,1,yes
+1 top-layer module edited,maven_parallel,1251,1227,1316,1,yes
+1 top-layer module edited,gradle,515,495,536,1,yes
+1 top-layer module edited,gradle_tuned,409,388,438,1,yes
+1 middle-layer module edited,javac,815,770,834,100,yes
+1 middle-layer module edited,forgegraph,529,500,547,6,yes
+1 middle-layer module edited,maven,1731,1674,1828,6,yes
+1 middle-layer module edited,maven_parallel,1461,1428,1546,6,yes
+1 middle-layer module edited,gradle,572,553,600,1,yes
+1 middle-layer module edited,gradle_tuned,441,438,459,1,yes
+1 bottom-layer module edited,javac,807,796,843,100,yes
+1 bottom-layer module edited,forgegraph,627,609,654,15,yes
+1 bottom-layer module edited,maven,1909,1882,1993,15,yes
+1 bottom-layer module edited,maven_parallel,1623,1544,1645,15,yes
+1 bottom-layer module edited,gradle,556,542,615,1,yes
+1 bottom-layer module edited,gradle_tuned,424,413,447,1,yes
+
+50 builds, median total of 3 days:
+plain javac: 37.6 s (days: 37.4, 37.6, 46.8)
+ForgeGraph: 20.7 s (days: 20.4, 20.7, 25.1)
+Maven: 77.2 s (days: 75.7, 77.2, 93.7)
+Maven, parallel (-T 1C): 65.2 s (days: 63.5, 65.2, 80.5)
+Gradle: 25.9 s (days: 25.4, 25.9, 32.0)
+Gradle, parallel + configuration cache: 19.9 s (days: 19.9, 19.5, 23.7)
+Seed: 42
+Wrote scenarios.csv, scenarios-raw.csv, day-raw.csv and summary.txt in bench/results/tools

@@ -1,0 +1,271 @@
+scenario,tool,run,millis,modules_recompiled,correct
+clean build,javac,warmup,741,100,yes
+clean build,forgegraph,warmup,1020,100,yes
+clean build,maven,warmup,2987,100,yes
+clean build,maven_parallel,warmup,1999,100,yes
+clean build,gradle,warmup,2422,100,yes
+clean build,gradle_tuned,warmup,960,100,yes
+clean build,javac,warmup,709,100,yes
+clean build,forgegraph,warmup,1014,100,yes
+clean build,maven,warmup,2824,100,yes
+clean build,maven_parallel,warmup,1995,100,yes
+clean build,gradle,warmup,2070,100,yes
+clean build,gradle_tuned,warmup,905,100,yes
+clean build,javac,1,709,100,yes
+clean build,forgegraph,1,1018,100,yes
+clean build,maven,1,3044,100,yes
+clean build,maven_parallel,1,2188,100,yes
+clean build,gradle,1,1882,100,yes
+clean build,gradle_tuned,1,883,100,yes
+clean build,javac,2,712,100,yes
+clean build,forgegraph,2,1093,100,yes
+clean build,maven,2,2950,100,yes
+clean build,maven_parallel,2,2037,100,yes
+clean build,gradle,2,1874,100,yes
+clean build,gradle_tuned,2,825,100,yes
+clean build,javac,3,715,100,yes
+clean build,forgegraph,3,1056,100,yes
+clean build,maven,3,2978,100,yes
+clean build,maven_parallel,3,2030,100,yes
+clean build,gradle,3,1802,100,yes
+clean build,gradle_tuned,3,946,100,yes
+clean build,javac,4,728,100,yes
+clean build,forgegraph,4,1008,100,yes
+clean build,maven,4,2997,100,yes
+clean build,maven_parallel,4,2021,100,yes
+clean build,gradle,4,1940,100,yes
+clean build,gradle_tuned,4,925,100,yes
+clean build,javac,5,712,100,yes
+clean build,forgegraph,5,1019,100,yes
+clean build,maven,5,2955,100,yes
+clean build,maven_parallel,5,2136,100,yes
+clean build,gradle,5,1791,100,yes
+clean build,gradle_tuned,5,1032,100,yes
+clean build,javac,6,726,100,yes
+clean build,forgegraph,6,1055,100,yes
+clean build,maven,6,2994,100,yes
+clean build,maven_parallel,6,2072,100,yes
+clean build,gradle,6,1920,100,yes
+clean build,gradle_tuned,6,960,100,yes
+clean build,javac,7,722,100,yes
+clean build,forgegraph,7,1067,100,yes
+clean build,maven,7,3010,100,yes
+clean build,maven_parallel,7,2070,100,yes
+clean build,gradle,7,1746,100,yes
+clean build,gradle_tuned,7,874,100,yes
+nothing changed,javac,warmup,729,100,yes
+nothing changed,forgegraph,warmup,179,0,yes
+nothing changed,maven,warmup,1184,0,yes
+nothing changed,maven_parallel,warmup,1015,0,yes
+nothing changed,gradle,warmup,576,0,yes
+nothing changed,gradle_tuned,warmup,407,0,yes
+nothing changed,javac,warmup,719,100,yes
+nothing changed,forgegraph,warmup,180,0,yes
+nothing changed,maven,warmup,1169,0,yes
+nothing changed,maven_parallel,warmup,1011,0,yes
+nothing changed,gradle,warmup,499,0,yes
+nothing changed,gradle_tuned,warmup,389,0,yes
+nothing changed,javac,1,717,100,yes
+nothing changed,forgegraph,1,181,0,yes
+nothing changed,maven,1,1193,0,yes
+nothing changed,maven_parallel,1,1029,0,yes
+nothing changed,gradle,1,502,0,yes
+nothing changed,gradle_tuned,1,410,0,yes
+nothing changed,javac,2,718,100,yes
+nothing changed,forgegraph,2,178,0,yes
+nothing changed,maven,2,1195,0,yes
+nothing changed,maven_parallel,2,1032,0,yes
+nothing changed,gradle,2,500,0,yes
+nothing changed,gradle_tuned,2,448,0,yes
+nothing changed,javac,3,723,100,yes
+nothing changed,forgegraph,3,179,0,yes
+nothing changed,maven,3,1202,0,yes
+nothing changed,maven_parallel,3,1039,0,yes
+nothing changed,gradle,3,502,0,yes
+nothing changed,gradle_tuned,3,401,0,yes
+nothing changed,javac,4,725,100,yes
+nothing changed,forgegraph,4,180,0,yes
+nothing changed,maven,4,1185,0,yes
+nothing changed,maven_parallel,4,1026,0,yes
+nothing changed,gradle,4,504,0,yes
+nothing changed,gradle_tuned,4,392,0,yes
+nothing changed,javac,5,711,100,yes
+nothing changed,forgegraph,5,179,0,yes
+nothing changed,maven,5,1188,0,yes
+nothing changed,maven_parallel,5,1028,0,yes
+nothing changed,gradle,5,482,0,yes
+nothing changed,gradle_tuned,5,371,0,yes
+nothing changed,javac,6,721,100,yes
+nothing changed,forgegraph,6,181,0,yes
+nothing changed,maven,6,1193,0,yes
+nothing changed,maven_parallel,6,1027,0,yes
+nothing changed,gradle,6,582,0,yes
+nothing changed,gradle_tuned,6,410,0,yes
+nothing changed,javac,7,713,100,yes
+nothing changed,forgegraph,7,180,0,yes
+nothing changed,maven,7,1170,0,yes
+nothing changed,maven_parallel,7,1027,0,yes
+nothing changed,gradle,7,488,0,yes
+nothing changed,gradle_tuned,7,387,0,yes
+1 top-layer module edited,javac,warmup,719,100,yes
+1 top-layer module edited,forgegraph,warmup,351,1,yes
+1 top-layer module edited,maven,warmup,1393,1,yes
+1 top-layer module edited,maven_parallel,warmup,1204,1,yes
+1 top-layer module edited,gradle,warmup,521,1,yes
+1 top-layer module edited,gradle_tuned,warmup,429,1,yes
+1 top-layer module edited,javac,warmup,722,100,yes
+1 top-layer module edited,forgegraph,warmup,356,1,yes
+1 top-layer module edited,maven,warmup,1389,1,yes
+1 top-layer module edited,maven_parallel,warmup,1226,1,yes
+1 top-layer module edited,gradle,warmup,511,1,yes
+1 top-layer module edited,gradle_tuned,warmup,407,1,yes
+1 top-layer module edited,javac,1,720,100,yes
+1 top-layer module edited,forgegraph,1,353,1,yes
+1 top-layer module edited,maven,1,1391,1,yes
+1 top-layer module edited,maven_parallel,1,1227,1,yes
+1 top-layer module edited,gradle,1,536,1,yes
+1 top-layer module edited,gradle_tuned,1,395,1,yes
+1 top-layer module edited,javac,2,727,100,yes
+1 top-layer module edited,forgegraph,2,361,1,yes
+1 top-layer module edited,maven,2,1388,1,yes
+1 top-layer module edited,maven_parallel,2,1243,1,yes
+1 top-layer module edited,gradle,2,495,1,yes
+1 top-layer module edited,gradle_tuned,2,438,1,yes
+1 top-layer module edited,javac,3,720,100,yes
+1 top-layer module edited,forgegraph,3,352,1,yes
+1 top-layer module edited,maven,3,1404,1,yes
+1 top-layer module edited,maven_parallel,3,1264,1,yes
+1 top-layer module edited,gradle,3,522,1,yes
+1 top-layer module edited,gradle_tuned,3,409,1,yes
+1 top-layer module edited,javac,4,724,100,yes
+1 top-layer module edited,forgegraph,4,354,1,yes
+1 top-layer module edited,maven,4,1396,1,yes
+1 top-layer module edited,maven_parallel,4,1265,1,yes
+1 top-layer module edited,gradle,4,514,1,yes
+1 top-layer module edited,gradle_tuned,4,388,1,yes
+1 top-layer module edited,javac,5,722,100,yes
+1 top-layer module edited,forgegraph,5,354,1,yes
+1 top-layer module edited,maven,5,1393,1,yes
+1 top-layer module edited,maven_parallel,5,1240,1,yes
+1 top-layer module edited,gradle,5,515,1,yes
+1 top-layer module edited,gradle_tuned,5,400,1,yes
+1 top-layer module edited,javac,6,722,100,yes
+1 top-layer module edited,forgegraph,6,361,1,yes
+1 top-layer module edited,maven,6,1412,1,yes
+1 top-layer module edited,maven_parallel,6,1251,1,yes
+1 top-layer module edited,gradle,6,517,1,yes
+1 top-layer module edited,gradle_tuned,6,418,1,yes
+1 top-layer module edited,javac,7,746,100,yes
+1 top-layer module edited,forgegraph,7,374,1,yes
+1 top-layer module edited,maven,7,1443,1,yes
+1 top-layer module edited,maven_parallel,7,1316,1,yes
+1 top-layer module edited,gradle,7,502,1,yes
+1 top-layer module edited,gradle_tuned,7,410,1,yes
+1 middle-layer module edited,javac,warmup,761,100,yes
+1 middle-layer module edited,forgegraph,warmup,506,6,yes
+1 middle-layer module edited,maven,warmup,1676,6,yes
+1 middle-layer module edited,maven_parallel,warmup,1477,6,yes
+1 middle-layer module edited,gradle,warmup,530,1,yes
+1 middle-layer module edited,gradle_tuned,warmup,401,1,yes
+1 middle-layer module edited,javac,warmup,739,100,yes
+1 middle-layer module edited,forgegraph,warmup,502,6,yes
+1 middle-layer module edited,maven,warmup,1657,6,yes
+1 middle-layer module edited,maven_parallel,warmup,1414,6,yes
+1 middle-layer module edited,gradle,warmup,553,1,yes
+1 middle-layer module edited,gradle_tuned,warmup,419,1,yes
+1 middle-layer module edited,javac,1,783,100,yes
+1 middle-layer module edited,forgegraph,1,500,6,yes
+1 middle-layer module edited,maven,1,1674,6,yes
+1 middle-layer module edited,maven_parallel,1,1428,6,yes
+1 middle-layer module edited,gradle,1,566,1,yes
+1 middle-layer module edited,gradle_tuned,1,457,1,yes
+1 middle-layer module edited,javac,2,770,100,yes
+1 middle-layer module edited,forgegraph,2,516,6,yes
+1 middle-layer module edited,maven,2,1731,6,yes
+1 middle-layer module edited,maven_parallel,2,1461,6,yes
+1 middle-layer module edited,gradle,2,570,1,yes
+1 middle-layer module edited,gradle_tuned,2,438,1,yes
+1 middle-layer module edited,javac,3,817,100,yes
+1 middle-layer module edited,forgegraph,3,529,6,yes
+1 middle-layer module edited,maven,3,1759,6,yes
+1 middle-layer module edited,maven_parallel,3,1486,6,yes
+1 middle-layer module edited,gradle,3,553,1,yes
+1 middle-layer module edited,gradle_tuned,3,440,1,yes
+1 middle-layer module edited,javac,4,796,100,yes
+1 middle-layer module edited,forgegraph,4,536,6,yes
+1 middle-layer module edited,maven,4,1828,6,yes
+1 middle-layer module edited,maven_parallel,4,1465,6,yes
+1 middle-layer module edited,gradle,4,572,1,yes
+1 middle-layer module edited,gradle_tuned,4,453,1,yes
+1 middle-layer module edited,javac,5,815,100,yes
+1 middle-layer module edited,forgegraph,5,547,6,yes
+1 middle-layer module edited,maven,5,1690,6,yes
+1 middle-layer module edited,maven_parallel,5,1458,6,yes
+1 middle-layer module edited,gradle,5,600,1,yes
+1 middle-layer module edited,gradle_tuned,5,441,1,yes
+1 middle-layer module edited,javac,6,828,100,yes
+1 middle-layer module edited,forgegraph,6,526,6,yes
+1 middle-layer module edited,maven,6,1679,6,yes
+1 middle-layer module edited,maven_parallel,6,1455,6,yes
+1 middle-layer module edited,gradle,6,577,1,yes
+1 middle-layer module edited,gradle_tuned,6,459,1,yes
+1 middle-layer module edited,javac,7,834,100,yes
+1 middle-layer module edited,forgegraph,7,540,6,yes
+1 middle-layer module edited,maven,7,1795,6,yes
+1 middle-layer module edited,maven_parallel,7,1546,6,yes
+1 middle-layer module edited,gradle,7,584,1,yes
+1 middle-layer module edited,gradle_tuned,7,441,1,yes
+1 bottom-layer module edited,javac,warmup,834,100,yes
+1 bottom-layer module edited,forgegraph,warmup,616,15,yes
+1 bottom-layer module edited,maven,warmup,1930,15,yes
+1 bottom-layer module edited,maven_parallel,warmup,1606,15,yes
+1 bottom-layer module edited,gradle,warmup,562,1,yes
+1 bottom-layer module edited,gradle_tuned,warmup,427,1,yes
+1 bottom-layer module edited,javac,warmup,833,100,yes
+1 bottom-layer module edited,forgegraph,warmup,665,15,yes
+1 bottom-layer module edited,maven,warmup,2091,15,yes
+1 bottom-layer module edited,maven_parallel,warmup,1671,15,yes
+1 bottom-layer module edited,gradle,warmup,622,1,yes
+1 bottom-layer module edited,gradle_tuned,warmup,457,1,yes
+1 bottom-layer module edited,javac,1,843,100,yes
+1 bottom-layer module edited,forgegraph,1,654,15,yes
+1 bottom-layer module edited,maven,1,1932,15,yes
+1 bottom-layer module edited,maven_parallel,1,1580,15,yes
+1 bottom-layer module edited,gradle,1,593,1,yes
+1 bottom-layer module edited,gradle_tuned,1,432,1,yes
+1 bottom-layer module edited,javac,2,821,100,yes
+1 bottom-layer module edited,forgegraph,2,638,15,yes
+1 bottom-layer module edited,maven,2,1907,15,yes
+1 bottom-layer module edited,maven_parallel,2,1544,15,yes
+1 bottom-layer module edited,gradle,2,548,1,yes
+1 bottom-layer module edited,gradle_tuned,2,419,1,yes
+1 bottom-layer module edited,javac,3,825,100,yes
+1 bottom-layer module edited,forgegraph,3,638,15,yes
+1 bottom-layer module edited,maven,3,1909,15,yes
+1 bottom-layer module edited,maven_parallel,3,1562,15,yes
+1 bottom-layer module edited,gradle,3,548,1,yes
+1 bottom-layer module edited,gradle_tuned,3,424,1,yes
+1 bottom-layer module edited,javac,4,803,100,yes
+1 bottom-layer module edited,forgegraph,4,622,15,yes
+1 bottom-layer module edited,maven,4,1898,15,yes
+1 bottom-layer module edited,maven_parallel,4,1630,15,yes
+1 bottom-layer module edited,gradle,4,615,1,yes
+1 bottom-layer module edited,gradle_tuned,4,440,1,yes
+1 bottom-layer module edited,javac,5,807,100,yes
+1 bottom-layer module edited,forgegraph,5,627,15,yes
+1 bottom-layer module edited,maven,5,1882,15,yes
+1 bottom-layer module edited,maven_parallel,5,1623,15,yes
+1 bottom-layer module edited,gradle,5,584,1,yes
+1 bottom-layer module edited,gradle_tuned,5,447,1,yes
+1 bottom-layer module edited,javac,6,796,100,yes
+1 bottom-layer module edited,forgegraph,6,609,15,yes
+1 bottom-layer module edited,maven,6,1993,15,yes
+1 bottom-layer module edited,maven_parallel,6,1638,15,yes
+1 bottom-layer module edited,gradle,6,556,1,yes
+1 bottom-layer module edited,gradle_tuned,6,417,1,yes
+1 bottom-layer module edited,javac,7,806,100,yes
+1 bottom-layer module edited,forgegraph,7,617,15,yes
+1 bottom-layer module edited,maven,7,1992,15,yes
+1 bottom-layer module edited,maven_parallel,7,1645,15,yes
+1 bottom-layer module edited,gradle,7,542,1,yes
+1 bottom-layer module edited,gradle_tuned,7,413,1,yes

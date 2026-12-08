@@ -1,0 +1,8 @@
+50 builds, median total of 3 days:
+plain javac: 37.6 s (days: 37.4, 37.6, 46.8)
+ForgeGraph: 20.7 s (days: 20.4, 20.7, 25.1)
+Maven: 77.2 s (days: 75.7, 77.2, 93.7)
+Maven, parallel (-T 1C): 65.2 s (days: 63.5, 65.2, 80.5)
+Gradle: 25.9 s (days: 25.4, 25.9, 32.0)
+Gradle, parallel + configuration cache: 19.9 s (days: 19.9, 19.5, 23.7)
+Seed: 42
