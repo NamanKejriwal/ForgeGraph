@@ -26,10 +26,18 @@ case "${1:-}" in
     ;;
 esac
 
-# Every timed run uses JDK 21: the runner, ForgeGraph itself (which compiles with its own JVM's compiler),
-# and the javac command used as the baseline.
-export JAVA_HOME="${JAVA_HOME_21:-/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home}"
-export PATH="$JAVA_HOME/bin:$PATH"
+# Every timed run uses one JDK: the runner, ForgeGraph itself (which compiles with its own JVM's compiler),
+# and the javac command used as the baseline. The JDK is JAVA_HOME_21 if set, else JAVA_HOME if set,
+# else Homebrew's JDK 21 if it is installed, else whatever java is on the PATH. The recorded results used JDK 21.
+HOMEBREW_JDK_21=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
+if [ -n "${JAVA_HOME_21:-}" ]; then
+  export JAVA_HOME="$JAVA_HOME_21"
+elif [ -z "${JAVA_HOME:-}" ] && [ -d "$HOMEBREW_JDK_21" ]; then
+  export JAVA_HOME="$HOMEBREW_JDK_21"
+fi
+if [ -n "${JAVA_HOME:-}" ]; then
+  export PATH="$JAVA_HOME/bin:$PATH"
+fi
 
 cd "$(dirname "$0")/.."
 
@@ -43,9 +51,14 @@ run_one() {
   mkdir -p "$out"
   {
     echo "== Machine"
-    echo "CPU:   $(sysctl -n machdep.cpu.brand_string), $(sysctl -n hw.ncpu) cores"
-    echo "RAM:   $(( $(sysctl -n hw.memsize) / 1024 / 1024 / 1024 )) GB"
-    echo "OS:    macOS $(sw_vers -productVersion)"
+    if [ "$(uname -s)" = "Darwin" ]; then
+      echo "CPU:   $(sysctl -n machdep.cpu.brand_string), $(sysctl -n hw.ncpu) cores"
+      echo "RAM:   $(( $(sysctl -n hw.memsize) / 1024 / 1024 / 1024 )) GB"
+      echo "OS:    macOS $(sw_vers -productVersion)"
+    else
+      echo "CPU:   $(getconf _NPROCESSORS_ONLN) cores"
+      echo "OS:    $(uname -sr)"
+    fi
     echo "java:  $(command -v java)"
     java -version 2>&1 | sed 's/^/       /'
     echo "javac: $(command -v javac) ($(javac -version 2>&1))"

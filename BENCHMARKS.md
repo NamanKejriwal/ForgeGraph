@@ -23,7 +23,7 @@ Each cell is the median of 7 timed runs, in seconds. The exact milliseconds, wit
 | 100 | 100 | 1.01 | 0.71 | 100 | 1.03 | 0.72 |
 
 - With nothing changed, ForgeGraph needs 0.18 s and plain `javac` 0.75 s. That 0.18 s is the price of starting up and checking that nothing changed.
-- ForgeGraph stays faster than plain `javac` until somewhere between 25% and 50% of the modules change in the best case, and between 10% and 25% in the realistic case. Each is a range between two measured levels; I did not interpolate a single number. At 50% in the best case the two are within 5% of each other (0.75 s against 0.72 s), which is inside the noise, so I read that row as a tie.
+- ForgeGraph stays faster than plain `javac` until somewhere between 25% and 50% of the modules change in the best case, and between 10% and 25% in the realistic case. Each is a range between two measured levels; I did not interpolate a single number. At 50% in the best case the two are about 5% apart (0.75 s against 0.72 s), which is inside the noise, so I read that row as a tie.
 - The realistic case breaks even sooner because every rebuilt module drags its dependents along. Changing 10 random modules rebuilt 27, and changing 25 rebuilt 70 of the 100.
 - When everything changes, ForgeGraph takes about 40% longer than plain `javac` (1.01 s against 0.71 s in the best case). It still hashes every file, makes one compiler call per module and saves its records after each one.
 
@@ -117,6 +117,8 @@ This is the day of coding from above, with the same seed and so the same 50 buil
 
 ## Rerun it
 
+You need JDK 21 and Maven. Point `JAVA_HOME` (or `JAVA_HOME_21`) at the JDK. I have only run the script on macOS.
+
 ```bash
 bench/run.sh bench/results/after 10 50 200
 ```
@@ -142,7 +144,7 @@ This writes `scenarios.csv`, `scenarios-raw.csv`, `day-raw.csv` and `summary.txt
 ## Machine
 
 - Apple M2, 8 cores, 16 GB RAM, macOS 27.2.1
-- OpenJDK 21.0.11 for everything that is timed: the benchmark runner, ForgeGraph itself and the plain `javac` baseline. `bench/run.sh` sets `JAVA_HOME` so this does not depend on what is on the `PATH`.
+- OpenJDK 21.0.11 for everything that is timed: the benchmark runner, ForgeGraph itself and the plain `javac` baseline. `bench/run.sh` picks the JDK itself: `JAVA_HOME_21` if it is set, otherwise `JAVA_HOME`, otherwise Homebrew's JDK 21 if it is installed.
 
 ## What is measured
 
