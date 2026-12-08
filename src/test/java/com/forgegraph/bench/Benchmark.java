@@ -207,7 +207,8 @@ public final class Benchmark {
         return time(projectRoot, JAVA_BIN + "/java", "-jar", JAR.toString(), "run");
     }
 
-    private static Timed time(Path directory, String... command) throws IOException, InterruptedException {
+    /** Runs a command in a folder and times it from start to exit; standard error is merged into the output. */
+    static Timed time(Path directory, String... command) throws IOException, InterruptedException {
         long start = System.nanoTime();
         Process process = new ProcessBuilder(command).directory(directory.toFile()).redirectErrorStream(true).start();
         String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);

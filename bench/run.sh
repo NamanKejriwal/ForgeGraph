@@ -2,21 +2,23 @@
 # Runs the ForgeGraph benchmarks on JDK 21.
 # Usage:
 #   bench/run.sh <outDir> <size> [size...]   target-count benchmark, e.g. bench/run.sh bench/results/before 10 50 200
-#   bench/run.sh sweep [day]                 "% changed" sweep and/or "a day of coding", on 100 modules;
-#                                            results go to bench/results/sweep and bench/results/day
+#   bench/run.sh sweep [day] [tools]         "% changed" sweep, "a day of coding" and/or the comparison with
+#                                            Maven and Gradle, on 100 modules; results go to
+#                                            bench/results/sweep, bench/results/day and bench/results/tools.
+#                                            'tools' needs mvn and gradle on the PATH.
 set -euo pipefail
 
 usage() {
   echo "Usage: bench/run.sh <outDir> <size> [size...]" >&2
-  echo "       bench/run.sh sweep [day]" >&2
+  echo "       bench/run.sh sweep [day] [tools]" >&2
   exit 2
 }
 
 # Decide the mode first, so a typo fails before the slow build.
 case "${1:-}" in
-  sweep|day)
+  sweep|day|tools)
     for part in "$@"; do
-      [ "$part" = "sweep" ] || [ "$part" = "day" ] || usage
+      [ "$part" = "sweep" ] || [ "$part" = "day" ] || [ "$part" = "tools" ] || usage
     done
     ;;
   *)
@@ -54,15 +56,15 @@ run_one() {
 }
 
 case "$1" in
-  sweep|day)
+  sweep|day|tools)
     # Keep going if one part reports WRONG, so the other still runs; the script still exits non-zero.
     status=0
     for part in "$@"; do
-      if [ "$part" = "sweep" ]; then
-        run_one bench/results/sweep SweepBenchmark || status=1
-      else
-        run_one bench/results/day DayBenchmark || status=1
-      fi
+      case "$part" in
+        sweep) run_one bench/results/sweep SweepBenchmark || status=1 ;;
+        day)   run_one bench/results/day DayBenchmark || status=1 ;;
+        tools) run_one bench/results/tools ToolsBenchmark || status=1 ;;
+      esac
     done
     exit "$status"
     ;;
