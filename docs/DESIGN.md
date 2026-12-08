@@ -1,6 +1,6 @@
 # ForgeGraph design
 
-How ForgeGraph works inside: the pipeline, the ideas it is built on, how it schedules and caches, what happens when a build fails, how it is tested, and where it departs from the specification. For setup and usage, see the [README](../README.md). The full specification is [`PROJECT_SPEC.md`](../PROJECT_SPEC.md).
+How ForgeGraph works inside: the pipeline, the ideas it is built on, how it schedules and caches, what happens when a build fails, and how it is tested. For setup and usage, see the [README](../README.md).
 
 - [Architecture](#architecture)
 - [Core engineering ideas](#core-engineering-ideas)
@@ -10,7 +10,6 @@ How ForgeGraph works inside: the pipeline, the ideas it is built on, how it sche
 - [Failure and recovery](#failure-and-recovery)
 - [Testing](#testing)
 - [Design boundaries and non-goals](#design-boundaries-and-non-goals)
-- [Where this differs from PROJECT_SPEC.md](#where-this-differs-from-project_specmd)
 
 ## Architecture
 
@@ -198,7 +197,7 @@ sequenceDiagram
 - Tasks run on a bounded `ExecutorService` with a fixed number of threads (one per available processor). Threads are never created beyond that bound.
 - Only targets marked BUILD are scheduled. Edges are the direct dependencies that are also being rebuilt; a skipped dependency is a validated cache hit and needs no ordering.
 - **One coordinator thread does all the bookkeeping.** The thread that calls the scheduler receives completions from a queue, decrements the in-degree of each dependent of a target that succeeded, and submits every dependent that reaches zero. Worker threads run the build action and post one completion record, including when the action throws.
-- In-degrees are `AtomicInteger`s, as `PROJECT_SPEC.md` requires. Since only the coordinator touches them, the property the design relies on is the single bookkeeping thread, not lock-free atomics.
+- In-degrees are `AtomicInteger`s. Only the coordinator touches them, so plain `int`s would work too; the atomics would stay correct if the bookkeeping ever moved onto the workers. The property the design relies on is the single bookkeeping thread.
 - **A failure blocks dependents by construction.** In-degrees are decremented only on success, so a dependent of a failed target never reaches zero and is never submitted. Blocking is transitive for the same reason.
 - Workers do not wait on the scheduler or on each other. They may briefly contend on one lock in `TargetBuilder` that serializes the read-modify-write of `state.json`; it is held only around file I/O.
 - What gets built, and the outcome of each target, does not depend on scheduling order or thread count; tests run the same scenarios at different concurrency levels and compare.
@@ -281,18 +280,18 @@ A crash in the short window between removing the old artifact and renaming the n
 
 ## Testing
 
-`mvn clean package` runs **952 tests: 0 failures, 0 errors, 0 skipped** (verified on macOS, with Maven running on JDK 21, the same JDK the pom's `release 21` targets; because compiling is in-process, the tests that compile Java use the compiler of the JDK that runs Maven). The suite includes:
+`mvn clean verify` runs **952 tests: 0 failures, 0 errors, 0 skipped** (verified on macOS, with Maven running on JDK 21, the same JDK the pom's `release 21` targets; because compiling is in-process, the tests that compile Java use the compiler of the JDK that runs Maven). The suite includes:
 
 - **Unit tests** for each package: graph algorithms, config validation, fingerprints, scanner, cache, state store, planner, scheduler, explainer, CLI.
 - **Integration and end-to-end tests** that drive `BuildEngine` and the CLI, including a test that launches the program in a separate JVM.
 - **Real `javac` tests**, including builds in directories with spaces and non-ASCII names, and reports compared byte-for-byte across separate JVMs and project locations.
-- **Concurrency tests** covering bounded parallelism, failure blocking, and that the thread count never changes what is built or what ends up on disk. Ordering and interruption are driven by latches and barriers rather than by timing; the two tests that prove independent targets really do overlap use a delay in a fake compiler, as `PROJECT_SPEC.md` section 11 asks for.
+- **Concurrency tests** covering bounded parallelism, failure blocking, and that the thread count never changes what is built or what ends up on disk. Ordering and interruption are driven by latches and barriers rather than by timing; the two tests that prove independent targets really do overlap use a delay in a fake compiler.
 - **Model-based testing:** randomized project scenarios (edits, deletions, failures, varying concurrency) checked against an independent model of what should happen.
 - **Property tests** for planner invariants.
 - **Architecture and purity tests** that read compiled bytecode: the package dependency table, that no package starts processes, that only `compile` uses `javax.tools`, which packages use concurrency primitives, and that the planner does no I/O.
 - **Path-safety tests:** symbolic links planted at the state file's temporary path, in place of an artifact or staging directory, inside an artifact, and in place of `.forgegraph` itself; unsafe target names.
 - **Interrupt tests**, including a real `SIGINT` delivered to a JVM mid-compile. A tiny annotation processor holds the compile open so the signal arrives at a known moment (needs a POSIX system with `perl`; otherwise skipped).
-- **Regression tests** for each defect found during adversarial review: names differing by case, a symlinked state temp file, edits during compilation, cycle detection on a 100,000-target ring, and duplicate JSON keys.
+- **Regression tests** for each defect found in the first version: names differing by case, a symlinked state temp file, edits during compilation, cycle detection on a 100,000-target ring, and duplicate JSON keys.
 
 Mutation checking was done by hand during development: deliberately breaking behaviour (removing dependency gating, letting a dependent run after a failure, submitting a task twice, skipping executor shutdown, and others) and confirming a test fails. It is not automated in the build.
 
@@ -305,17 +304,11 @@ Tests that call the real `javac` are skipped when no `javac` is available.
 ForgeGraph intentionally does **not** provide:
 
 - distributed builds, remote cache or cloud execution
-- Docker or Kubernetes integration
-- database-backed build state (state is one JSON file)
-- a REST API, GUI or web dashboard, or an IDE plugin
 - realtime file watching
 - a plugin system
 - package management or dependency download
 - multi-language builds
 - AST-based or bytecode-based dependency analysis
-- a custom compiler (it calls the JDK's own compiler)
-- AI or ML features
-- speculative execution
 - to be a replacement for Gradle, Bazel or Maven
 
 ### Dependencies are declared, not inferred
@@ -327,9 +320,9 @@ A target in ForgeGraph is a module, not a file, and every build system that work
 - **Not every real dependency has an import.** Two targets can share a package, and then one uses the other's classes with no `import` line at all. Fully-qualified names (`com.app.core.Core x = ...`) need no import either.
 - **Not every import is a dependency.** Wildcard imports name a package, not a target, and a package can be split across targets or come from the JDK.
 - **Imports do not describe everything the compiler needs**: inherited members, annotations, generic bounds, and `static final` constants that javac inlines into the dependent's bytecode.
-- Doing it soundly means real type analysis, which `PROJECT_SPEC.md` section 14.4 puts out of scope. Doing it with a regex over `import` lines looks convincing in a demo and is wrong in exactly the cases above.
+- Doing it soundly means real type analysis, which is out of scope for this project. Doing it with a regex over `import` lines looks convincing in a demo and is wrong in exactly the cases above.
 
-A wrong graph is not a cosmetic problem here. If an edge is missed, the dependent is not rebuilt when its dependency changes, and ForgeGraph serves a stale artifact — which breaks the one guarantee the project exists to provide.
+A wrong graph is not a cosmetic problem here. If an edge is missed, the dependent is not rebuilt when its dependency changes, and ForgeGraph serves a stale artifact, which breaks the one guarantee the project exists to provide.
 
 The declared graph is also **self-checking**, because it is the same object the compile classpath is built from: a target is compiled against exactly its declared transitive dependencies. So a missing declaration cannot be silent. It is a compile error on the next run:
 
@@ -342,15 +335,4 @@ FAILED   b  compilation failed (javac exit code 1)
                                              ^
 ```
 
-Over-declaring is safe in the other direction: an unnecessary dependency costs extra rebuilds, never a wrong answer. That asymmetry — under-declaring fails loudly, over-declaring only costs time — is why explicit declaration is the safe default for V1.
-
----
-
-## Where this differs from `PROJECT_SPEC.md`
-
-- The specification names the program `build`; the packaged program is `target/forgegraph.jar`.
-- The specification runs the system `javac` through `ProcessBuilder`. ForgeGraph now calls the JDK's compiler in-process through `javax.tools`, which removes one JVM start per rebuilt target (see `BENCHMARKS.md`).
-- An invalid or missing source directory aborts planning with exit code 2 instead of producing a `FAILED` target.
-- Sections 12 and 14.2 leave benchmarking out of V1 and say V1 claims no measured speedup. ForgeGraph now has a benchmark, `bench/run.sh`, and [BENCHMARKS.md](../BENCHMARKS.md) reports measured times against plain `javac`. Two items from section 12 are not done: comparing one worker thread with many, and printing a cache-hit ratio.
-- The specification mentions a `metadata/` directory under `.forgegraph/`. Only `state.json`, `artifacts/` and `staging/` exist.
-- Section 15 calls the explanation output `--explain`. It is the `explain <target>` subcommand of section 9.2, which is what is implemented; there is no such flag.
+Over-declaring is safe in the other direction: an unnecessary dependency costs extra rebuilds, never a wrong answer. That asymmetry (under-declaring fails loudly, over-declaring only costs time) is why explicit declaration is the safe default for V1.

@@ -12,6 +12,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A benchmark that compares ForgeGraph with Maven and Gradle on the same generated project
   (`bench/run.sh tools`), with recorded results in `BENCHMARKS.md`.
 
+### Changed
+
+- The usage text calls the program `forgegraph` instead of `build`.
+- `bench/run.sh` uses `JAVA_HOME` when it is set, instead of always using Homebrew's JDK 21 path.
+
+### Removed
+
+- `PROJECT_SPEC.md`, the brief the first version was built from. It no longer matched the code;
+  `README.md` and `docs/DESIGN.md` describe what ForgeGraph does now.
+
 ## [1.0.0] - 2026-12-07
 
 The first release.

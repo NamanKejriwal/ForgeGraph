@@ -37,7 +37,7 @@ import java.util.Set;
  * }</pre>
  *
  * <p><b>Loading never fails.</b> A missing, unreadable or corrupt file yields an empty state, which the caller
- * sees as a cache miss for every target (spec section 10). Anything unexpected makes the whole file
+ * sees as a cache miss for every target. Anything unexpected makes the whole file
  * untrusted: unknown or missing fields, wrong types, duplicate names, or a status other than SUCCESS.
  *
  * <p><b>Saving is atomic.</b> The JSON is written to a freshly created {@code state.json.tmp} (whatever was there

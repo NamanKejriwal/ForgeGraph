@@ -43,7 +43,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 /**
- * One regression test per defect found by the Phase 7 audit. Each was written first and confirmed to fail against
+ * One regression test per defect found in the first version. Each was written first and confirmed to fail against
  * the code as it was, then the defect was fixed.
  */
 @Timeout(value = 120, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)

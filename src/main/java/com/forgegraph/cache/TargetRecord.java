@@ -3,7 +3,7 @@ package com.forgegraph.cache;
 import java.util.Objects;
 
 /**
- * What ForgeGraph remembers about one successfully built target (spec section 8.2).
+ * What ForgeGraph remembers about one successfully built target.
  *
  * @param name         target name
  * @param fingerprint  SHA-256 fingerprint the target was built with
@@ -13,7 +13,7 @@ import java.util.Objects;
 public record TargetRecord(String name, String fingerprint, String artifactPath, Status lastStatus) {
 
     /**
-     * Only successful builds are ever persisted (spec section 10), so {@code SUCCESS} is the only status.
+     * Only successful builds are ever persisted, so {@code SUCCESS} is the only status.
      * A failed build leaves no record, and a state file claiming any other status is rejected as corrupt.
      */
     public enum Status { SUCCESS }

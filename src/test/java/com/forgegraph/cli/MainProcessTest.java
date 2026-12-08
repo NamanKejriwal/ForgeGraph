@@ -59,7 +59,7 @@ class MainProcessTest {
 
         assertEquals(2, result.exitCode());
         assertEquals("", result.out());
-        assertTrue(result.err().startsWith("Error: No command given\nUsage: build <command>"), result.err());
+        assertTrue(result.err().startsWith("Error: No command given\nUsage: forgegraph <command>"), result.err());
     }
 
     @Test

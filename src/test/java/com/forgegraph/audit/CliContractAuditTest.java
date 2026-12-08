@@ -173,7 +173,7 @@ class CliContractAuditTest {
             assertTrue(stream.chars().allMatch(c -> c == '\n' || (c >= 32 && c < 127)), "plain ASCII: " + stream);
         }
         if (result.code() == Cli.EXIT_INVALID && args.size() != 1 && expectedUsage(args)) {
-            assertTrue(result.err().contains("Usage: build <command>"), "a usage error shows the usage");
+            assertTrue(result.err().contains("Usage: forgegraph <command>"), "a usage error shows the usage");
         }
     }
 
@@ -227,7 +227,7 @@ class CliContractAuditTest {
     }
 
     @Test
-    void theHelpTextNamesExactlyTheSixCommandsOfTheSpecificationAndNothingElse(@TempDir Path root) {
+    void theHelpTextNamesExactlyTheSixCommandsAndNothingElse(@TempDir Path root) {
         Outcome result = cli(root, FakeCompiler.succeeding(), List.of());
 
         List<String> commands = result.err().lines()

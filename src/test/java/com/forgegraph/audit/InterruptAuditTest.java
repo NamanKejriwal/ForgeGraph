@@ -47,7 +47,7 @@ import org.junit.jupiter.api.condition.EnabledIf;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Interrupted builds. Specification section 10: tasks in flight may finish or die, metadata is written only for tasks
+ * Interrupted builds: tasks in flight may finish or die, metadata is written only for tasks
  * that completed successfully, and the next run recalculates safely. Both an in-process interruption and a real
  * SIGINT delivered to a real JVM in the middle of a compile are checked.
  */
@@ -127,7 +127,7 @@ class InterruptAuditTest {
         assertEquals(Cli.EXIT_INTERRUPTED, code.get());
         assertEquals("Error: Build interrupted\n", err.toString(StandardCharsets.UTF_8));
 
-        // The orphaned compile is allowed to finish (specification: "may finish or die"); let it, then check.
+        // The orphaned compile is allowed to finish; let it, then check.
         releaseSlow.countDown();
         // Its last step is saving the state, which comes after the staging directory is promoted away. Wait for that
         // last step: starting another run while it is still saving would put two writers on one cache.
