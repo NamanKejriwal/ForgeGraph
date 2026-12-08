@@ -202,7 +202,7 @@ class ExplainerTest {
     }
 
     @Test
-    void labelsFollowTheSpecification() {
+    void eachFinalStateHasItsLabel() {
         assertEquals("REBUILT", Explainer.label(TaskState.SUCCESS));
         assertEquals("SKIPPED", Explainer.label(TaskState.SKIPPED));
         assertEquals("BLOCKED", Explainer.label(TaskState.BLOCKED));

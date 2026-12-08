@@ -25,9 +25,9 @@ import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Limitations that were found by the audit and deliberately NOT changed, because removing them means a new feature
- * (a lock file, or a manifest of file hashes) rather than fixing a defect. They are pinned here so that the audit
- * report describes verified behaviour and not an assumption. If one of these tests starts failing because the
+ * Known limitations that are deliberately NOT changed, because removing them means a new feature
+ * (a lock file, or a manifest of file hashes) rather than fixing a defect. They are pinned here so that the README's
+ * list describes verified behaviour and not an assumption. If one of these tests starts failing because the
  * behaviour was improved, that is good news: update the test and the documentation together.
  */
 @Timeout(value = 120, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)

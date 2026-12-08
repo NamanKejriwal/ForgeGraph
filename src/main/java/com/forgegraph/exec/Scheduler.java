@@ -37,8 +37,8 @@ import java.util.concurrent.atomic.AtomicInteger;
  * Worker threads do exactly two things: run the action, and hand a completion record to a queue. <b>All
  * scheduling decisions happen on the thread that called {@link #run}</b>, which processes completions one at a
  * time. Decrements, readiness checks and submissions are therefore serial, and the "decrement to zero" and
- * "submit" steps cannot be separated by another thread. The in-degrees are atomic as the specification requires
- * (section 7.3) and would stay correct if the bookkeeping ever moved onto the workers, but the guarantee this
+ * "submit" steps cannot be separated by another thread. The in-degrees are atomic, so they
+ * would stay correct if the bookkeeping ever moved onto the workers, but the guarantee this
  * class relies on is the simpler one: a single bookkeeping thread. Handing a completion over costs microseconds
  * against a compile that costs hundreds of milliseconds, so the parallelism that matters is unaffected.
  *
@@ -62,7 +62,7 @@ public final class Scheduler {
 
     /**
      * @param maxConcurrency the most tasks that may run at once; the pool never grows beyond this, so worker
-     *                       threads cannot be created without limit (specification section 7.2)
+     *                       threads cannot be created without limit
      */
     public Scheduler(int maxConcurrency) {
         if (maxConcurrency < 1) {

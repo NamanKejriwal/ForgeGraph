@@ -6,7 +6,7 @@ package com.forgegraph.plan;
  */
 public enum Reason {
 
-    /** SKIP: the fingerprint is unchanged and the artifact is intact (spec 9.1, "Fingerprint unchanged"). */
+    /** SKIP: the fingerprint is unchanged and the artifact is intact. */
     CACHE_HIT,
 
     /** BUILD: nothing usable is recorded for the target, e.g. a first build or unreadable state. */
@@ -19,8 +19,8 @@ public enum Reason {
     ARTIFACT_MISSING,
 
     /**
-     * BUILD: at least one direct dependency is being rebuilt, so this target is rebuilt too
-     * (spec 9.1, "Dependency [X] changed"). {@link Decision#causes()} names those dependencies.
+     * BUILD: at least one direct dependency is being rebuilt, so this target is rebuilt too.
+     * {@link Decision#causes()} names those dependencies.
      */
     DEPENDENCY_REBUILT
 }

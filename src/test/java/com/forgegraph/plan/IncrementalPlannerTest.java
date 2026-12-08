@@ -56,7 +56,7 @@ class IncrementalPlannerTest {
         }
     }
 
-    // ---- the scenario from the specification: core -> model -> service -> cli ----
+    // ---- a chain of four targets: core -> model -> service -> cli ----
 
     @Test
     void changeInMiddleOfChainRebuildsItAndEveryTransitiveDependentButNotUpstream() {

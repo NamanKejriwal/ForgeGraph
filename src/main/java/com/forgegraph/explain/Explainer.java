@@ -25,7 +25,7 @@ import java.util.TreeSet;
  * <p>The output is deterministic: it is ordered by the order of the input (the build order), every list is
  * sorted, and no wording depends on timing, threads or the machine.
  *
- * <p>The labels follow specification section 9.1: {@code REBUILT}, {@code SKIPPED}, {@code BLOCKED} and
+ * <p>The labels are {@code REBUILT}, {@code SKIPPED}, {@code BLOCKED} and
  * {@code FAILED}. A target that is being rebuilt because a dependency is says <i>rebuilt</i> rather than
  * <i>changed</i>: that dependency may have been rebuilt only because its artifact was missing, in which case it
  * did not change.
@@ -66,7 +66,7 @@ public final class Explainer {
         return lines;
     }
 
-    /** The label for a final state, as in specification section 9.1. */
+    /** The label for a final state. */
     public static String label(TaskState state) {
         return switch (state) {
             case SUCCESS -> "REBUILT";

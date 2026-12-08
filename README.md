@@ -145,7 +145,7 @@ Commands (this is the complete list; the CLI has no options):
 | `affected <target>` | List the targets that depend on `<target>`, directly or transitively. Reads only `build.json`. |
 | `clean` | Delete the `.forgegraph/` directory. Nothing else is touched. |
 
-Running with no command prints the usage text and exits with code 2. The usage text calls the program `build`, which is the name used in `PROJECT_SPEC.md`; the packaged program is the jar. Reports go to standard output and errors to standard error. The run report is deterministic: it contains no timings or thread names, and no absolute path of the project.
+Running with no command prints the usage text and exits with code 2. Reports go to standard output and errors to standard error. The run report is deterministic: it contains no timings or thread names, and no absolute path of the project.
 
 | Exit code | Meaning |
 |---|---|
@@ -192,7 +192,7 @@ It does this with:
 
 A compile writes into a staging directory, and only a successful one, whose sources still match the planned fingerprint, replaces the cached artifact. A target that fails is `FAILED`, everything downstream of it is `BLOCKED`, and independent targets still build.
 
-[`docs/DESIGN.md`](docs/DESIGN.md) covers the internals: the architecture and its packages, the fingerprint layout, the concurrency model, the full cache-hit check, failure and recovery, the test suite, and the non-goals. [`PROJECT_SPEC.md`](PROJECT_SPEC.md) is the full specification the implementation follows; the design notes list [where they differ](docs/DESIGN.md#where-this-differs-from-project_specmd).
+[`docs/DESIGN.md`](docs/DESIGN.md) covers the internals: the architecture and its packages, the fingerprint layout, the concurrency model, the full cache-hit check, failure and recovery, the test suite, and the non-goals.
 
 ## Benchmarks
 
@@ -238,7 +238,6 @@ ForgeGraph/
 ├── bench/             benchmark runner (run.sh) and recorded results
 ├── docs/DESIGN.md     design notes
 ├── BENCHMARKS.md
-├── PROJECT_SPEC.md
 └── pom.xml
 ```
 
@@ -248,7 +247,7 @@ ForgeGraph/
 mvn clean verify
 ```
 
-This runs all 952 tests in about a minute. Tests that call the real `javac` are skipped when no `javac` is available. GitHub Actions runs the same command on JDK 21 for every push to `main` and every pull request. What the suite covers, from unit tests to model-based, concurrency and interrupt tests, is described in [docs/DESIGN.md](docs/DESIGN.md#testing).
+This runs all 952 tests in about a minute. Tests that call the real `javac` are skipped when no `javac` is available. GitHub Actions runs `mvn -B verify` on JDK 21 for every push to `main` and every pull request. What the suite covers, from unit tests to model-based, concurrency and interrupt tests, is described in [docs/DESIGN.md](docs/DESIGN.md#testing).
 
 ## License
 
