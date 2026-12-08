@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A benchmark that compares ForgeGraph with Maven and Gradle on the same generated project
+  (`bench/run.sh tools`), with recorded results in `BENCHMARKS.md`.
+
 ## [1.0.0] - 2026-12-07
 
 The first release.

@@ -1,0 +1,31 @@
+scenario,tool,median_ms,min_ms,max_ms,modules_recompiled,correct
+clean build,javac,715,709,728,100,yes
+clean build,forgegraph,1055,1008,1093,100,yes
+clean build,maven,2994,2950,3044,100,yes
+clean build,maven_parallel,2070,2021,2188,100,yes
+clean build,gradle,1874,1746,1940,100,yes
+clean build,gradle_tuned,925,825,1032,100,yes
+nothing changed,javac,718,711,725,100,yes
+nothing changed,forgegraph,180,178,181,0,yes
+nothing changed,maven,1193,1170,1202,0,yes
+nothing changed,maven_parallel,1028,1026,1039,0,yes
+nothing changed,gradle,502,482,582,0,yes
+nothing changed,gradle_tuned,401,371,448,0,yes
+1 top-layer module edited,javac,722,720,746,100,yes
+1 top-layer module edited,forgegraph,354,352,374,1,yes
+1 top-layer module edited,maven,1396,1388,1443,1,yes
+1 top-layer module edited,maven_parallel,1251,1227,1316,1,yes
+1 top-layer module edited,gradle,515,495,536,1,yes
+1 top-layer module edited,gradle_tuned,409,388,438,1,yes
+1 middle-layer module edited,javac,815,770,834,100,yes
+1 middle-layer module edited,forgegraph,529,500,547,6,yes
+1 middle-layer module edited,maven,1731,1674,1828,6,yes
+1 middle-layer module edited,maven_parallel,1461,1428,1546,6,yes
+1 middle-layer module edited,gradle,572,553,600,1,yes
+1 middle-layer module edited,gradle_tuned,441,438,459,1,yes
+1 bottom-layer module edited,javac,807,796,843,100,yes
+1 bottom-layer module edited,forgegraph,627,609,654,15,yes
+1 bottom-layer module edited,maven,1909,1882,1993,15,yes
+1 bottom-layer module edited,maven_parallel,1623,1544,1645,15,yes
+1 bottom-layer module edited,gradle,556,542,615,1,yes
+1 bottom-layer module edited,gradle_tuned,424,413,447,1,yes

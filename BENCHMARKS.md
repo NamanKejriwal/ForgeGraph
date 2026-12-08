@@ -1,6 +1,6 @@
 # Benchmarks
 
-I wanted real numbers for ForgeGraph before saying anything about speed, so I built a small benchmark, measured, made one change, and measured again with exactly the same setup. Every number below comes from `bench/run.sh`. The raw output of each session is in [`bench/results/before/`](bench/results/before/output.txt) and [`bench/results/after/`](bench/results/after/output.txt). The sweep and the day of coding are in [`bench/results/sweep/`](bench/results/sweep/output.txt) and [`bench/results/day/`](bench/results/day/output.txt).
+I wanted real numbers for ForgeGraph before saying anything about speed, so I built a small benchmark, measured, made one change, and measured again with exactly the same setup. Every number below comes from `bench/run.sh`. The raw output of each session is in [`bench/results/before/`](bench/results/before/output.txt) and [`bench/results/after/`](bench/results/after/output.txt). The sweep and the day of coding are in [`bench/results/sweep/`](bench/results/sweep/output.txt) and [`bench/results/day/`](bench/results/day/output.txt), and the comparison with Maven and Gradle is in [`bench/results/tools/`](bench/results/tools/output.txt).
 
 ## In plain English: how much can change before ForgeGraph stops helping?
 
@@ -43,10 +43,77 @@ The three days did not take the same time. ForgeGraph needed 20.0, 21.2 and 26.3
 
 - Real code. The modules are generated and tiny. Real classes take longer to compile, which would shrink ForgeGraph's own overhead as a share of the time.
 - Other machines. One M2 laptop, one JDK, and the machine slowed by about a third during the day run.
-- Other build tools. There is no comparison with Maven or Gradle.
+- Other build tools. That comparison is in the next part, [Compared with Maven and Gradle](#compared-with-maven-and-gradle).
 - Other dependency shapes. Every generated module depends on two modules in the layer below. A real project where most modules depend on one core module could rebuild far more per edit and break even sooner.
 - Other random draws. The realistic case is one draw with seed 42. A different seed picks other modules, rebuilds a different number of them, and could move the break-even range.
 - A measured workday. The mix in the day of coding is my guess at how people work, not data from real developers.
+
+## Compared with Maven and Gradle
+
+Plain `javac` is a baseline nobody uses on a 100-module project, so I also ran Maven and Gradle on the same generated project. Each tool gets its own copy of the sources. Every edit is made in every copy, and then the tools are timed one after another, so all of them build the same change at about the same moment. The raw output is in [`bench/results/tools/`](bench/results/tools/output.txt).
+
+The six columns:
+
+| Column | Command |
+|---|---|
+| Plain javac | `javac -d out @all-sources.txt`, as everywhere else in this document |
+| ForgeGraph | `java -jar target/forgegraph.jar run` |
+| Maven | `mvn -o -q compile` (Maven 3.9.16, compiler plugin 3.13.0) |
+| Maven, parallel | `mvn -o -q -T 1C compile`, one thread per core |
+| Gradle | `gradle --offline -q classes` (Gradle 9.9.3, with its daemon, which is Gradle's default) |
+| Gradle, tuned | the same with `--parallel --configuration-cache` |
+
+`BuildFiles` writes the poms and the Gradle files from the generator's own dependency map. Every tool runs on the same JDK 21 and stops after compiling: no tests and no jars.
+
+### Five scenarios
+
+Each cell is the median of 7 timed runs after 2 warm-up runs, in seconds. Every run, with min and max, is in [`scenarios-raw.csv`](bench/results/tools/scenarios-raw.csv) and [`scenarios.csv`](bench/results/tools/scenarios.csv).
+
+| Scenario | Plain javac | ForgeGraph | Maven | Maven, parallel | Gradle | Gradle, tuned |
+|---|---:|---:|---:|---:|---:|---:|
+| Clean build | 0.72 | 1.06 | 2.99 | 2.07 | 1.87 | 0.93 |
+| Nothing changed | 0.72 | 0.18 | 1.19 | 1.03 | 0.50 | 0.40 |
+| 1 top-layer module edited | 0.72 | 0.35 | 1.40 | 1.25 | 0.52 | 0.41 |
+| 1 middle-layer module edited | 0.82 | 0.53 | 1.73 | 1.46 | 0.57 | 0.44 |
+| 1 bottom-layer module edited | 0.81 | 0.63 | 1.91 | 1.62 | 0.56 | 0.42 |
+
+How many modules each tool recompiled:
+
+| Scenario | ForgeGraph | Maven | Gradle |
+|---|---:|---:|---:|
+| 1 top-layer module edited | 1 | 1 | 1 |
+| 1 middle-layer module edited | 6 | 6 | 1 |
+| 1 bottom-layer module edited | 15 | 15 | 1 |
+
+### The same 50 builds
+
+This is the day of coding from above, with the same seed and so the same 50 builds, run on 3 fresh projects. Each number is the median of the three day totals, in seconds. [`day-raw.csv`](bench/results/tools/day-raw.csv) has every build.
+
+| Tool | 50 builds (s) | The three days (s) | Modules recompiled per day |
+|---|---:|---|---:|
+| Maven | 77.2 | 75.7, 77.2, 93.7 | 200 |
+| Maven, parallel | 65.2 | 63.5, 65.2, 80.5 | 200 |
+| Plain javac | 37.6 | 37.4, 37.6, 46.8 | 5000 |
+| Gradle | 25.9 | 25.4, 25.9, 32.0 | 65 |
+| ForgeGraph | 20.7 | 20.4, 20.7, 25.1 | 200 |
+| Gradle, tuned | 19.9 | 19.9, 19.5, 23.7 | 65 |
+
+### What this says
+
+- Tuned Gradle is the fastest over the 50 builds, 19.9 s against ForgeGraph's 20.7 s, and it was ahead on each of the three days. It is also faster on a clean build (0.93 s against 1.06 s) and on middle-layer and bottom-layer edits.
+- Gradle does a third of the work. The day edits 65 modules. Gradle recompiled exactly those 65; ForgeGraph and Maven recompiled 200, because they also rebuild everything above each edited module. Every edit in this benchmark changes only a method body, and Gradle's compile avoidance knows that such a change cannot affect the modules that depend on it. ForgeGraph hashes raw source bytes and cannot tell.
+- ForgeGraph is ahead of Gradle with default settings over the day (20.7 s against 25.9 s), and ahead of both Gradle columns when nothing changed (0.18 s against 0.40 s) and on a top-layer edit (0.35 s against 0.41 s). It starts a new JVM for every build; Gradle answers from a daemon that is already running.
+- ForgeGraph is 3.1 to 3.7 times faster than Maven over the day. Plain `javac` also beats Maven in every row, even when Maven has nothing to compile. So that gap is mostly Maven's fixed cost per run and per module, which matters a lot when modules are this small and would matter less on real ones.
+- Against plain `javac` the day came out at 1.8 times here (37.6 s against 20.7 s), not the 2.0 times of the earlier session (41.9 s against 21.2 s). Plain `javac` took about 0.75 s per build this time and about 0.84 s then. I trust neither number to more than that.
+- The third day was about a quarter slower for every tool, as in the earlier day run. I still have not found out why. The order of the six columns is the same on all three days.
+
+### What this part does not show
+
+- Real code. The modules are tiny, so each tool's fixed costs dominate. ForgeGraph cannot put library jars on the classpath, so it cannot build a real Maven or Gradle project yet, and I could not run this comparison on one.
+- Edits that change a signature. With those, Gradle has to recompile the modules that use the changed class, and its lead in modules recompiled would shrink.
+- The checks behind the earlier numbers. Here a ForgeGraph build must rebuild exactly the expected modules; Maven and Gradle must exit with 0 and write new class files in every edited module. The byte-for-byte comparison with a clean build is in the day of coding above, not here.
+- Tuning beyond what is listed. No Maven daemon (`mvnd`), no Gradle build cache, default JVM settings for every tool.
+- Cold starts. Gradle's daemon is already running for every timed build. The first Gradle build of a session, which has to start the daemon, is not timed.
 
 ## Rerun it
 
@@ -63,6 +130,14 @@ bench/run.sh sweep day
 ```
 
 This writes `sweep.csv` into `bench/results/sweep/` and `day.csv`, `day-raw.csv` and `summary.txt` into `bench/results/day/`, with the full console output next to them. It took about 11 minutes here: roughly 4 for the sweep and 7 for the day.
+
+To rerun the comparison with Maven and Gradle (`mvn` and `gradle` must be on the `PATH`):
+
+```bash
+bench/run.sh tools
+```
+
+This writes `scenarios.csv`, `scenarios-raw.csv`, `day-raw.csv` and `summary.txt` into `bench/results/tools/`. It took about 20 minutes here. Gradle keeps its daemon and caches in a temporary folder that is deleted at the end, so the run does not touch `~/.gradle`.
 
 ## Machine
 
@@ -181,7 +256,7 @@ No change at 10 targets went from 115 to 117 ms. The ranges overlap (107 to 126 
 
 - Real projects. The code is generated and tiny: 5 small classes per target. Real classes take longer to compile, which would make the compiler's share of the time bigger and ForgeGraph's own overhead smaller.
 - Other machines. One M2 laptop and one JDK. Runs happen back to back, so the operating system's file cache is warm. I did not close other apps or control for them.
-- Other build tools. There is no comparison with Maven or Gradle. Gradle, for example, can tell that a change inside a method body does not affect the classes that depend on it, and skip them. ForgeGraph cannot: changing `t000` rebuilds everything above it.
+- Other build tools. The before-and-after sessions have no Maven or Gradle; that comparison is in [Compared with Maven and Gradle](#compared-with-maven-and-gradle). Gradle can tell that a change inside a method body does not affect the classes that depend on it, and skip them. ForgeGraph cannot: changing `t000` rebuilds everything above it.
 - Other project shapes. In my generator, a change in `t000` reaches only 15 of 200 targets. A project where most targets depend on one core module would look worse for ForgeGraph.
 - The `state.json` cost on its own. After every rebuilt target ForgeGraph re-reads, re-parses and rewrites all of `state.json`, and parsing it is O(n²) because each record copies the whole map. That cost is inside the clean-build numbers, but I did not measure it separately and did not fix it.
 - Memory use. I did not measure it.
